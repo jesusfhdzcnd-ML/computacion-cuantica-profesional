@@ -70,7 +70,7 @@ Colocamos las amplitudes en matrices $2 \times 2$ con $\Psi_{ij} = \braket{ij}{\
 \Psi_\phi = \frac{1}{2}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}.
 \]
 \begin{itemize}
-    \item En $\Psi_\psi$, la segunda fila es igual a la primera: $\operatorname{rank}(\Psi_\psi) = 1$, logo $r=1$ sin necesidad de calcular $\rho_A$.
+    \item En $\Psi_\psi$, la segunda fila es igual a la primera: $\operatorname{rank}(\Psi_\psi) = 1$, luego $r=1$ sin necesidad de calcular $\rho_A$.
     \item En $\Psi_\phi$, observamos que $\Psi_\phi = \frac{1}{\sqrt{2}}H$ donde $H$ es la compuerta de Hadamard unitaria ($H^\dagger H = I$). Por unicidad de la SVD, $\Psi_\phi = H \cdot \left(\frac{1}{\sqrt{2}} I_2\right) \cdot I_2$, por lo que sus valores singulares son $\sigma_1 = \sigma_2 = \frac{1}{\sqrt{2}}$. Los coeficientes de Schmidt son $\lambda_i = \sigma_i^2 = \frac{1}{2}$, recuperando inmediatamente $S(\rho_A) = 1\text{ bit}$ y las bases de Schmidt $\{\ket{0},\ket{1}\}$ y $\{\ket{+},\ket{-}\}$.
 \end{itemize}
 \end{alternativabox}
@@ -137,7 +137,7 @@ Alice posee un estado desconocido $\ket{\psi}_0 = \alpha\ket{0} + \beta\ket{1}$ 
 \end{problemabox}
 
 \begin{metodologiabox}
-Para demostrar teleportaci\'on hay dos estrategias: (1) expandir directamente el estado de 3 qubits en la base computacional tras $\mathrm{CNOT}_{0\to 1}$ y $H_0$; o (2) reescribir el estado inicial usando la identidad de descomposici\'on de Bell sin necesidad de escribir los compuertas expl\'icitamente, y luego usar el operador de densidad mixto promedio para demostrar no-se\~nalizaci\'on.
+Para demostrar teleportaci\'on hay dos estrategias: (1) expandir directamente el estado de 3 qubits en la base computacional tras $\mathrm{CNOT}_{0\to 1}$ y $H_0$; o (2) reescribir el estado inicial usando la identidad de descomposici\'on de Bell sin necesidad de escribir las compuertas expl\'icitamente, y luego usar el operador de densidad mixto promedio para demostrar no-se\~nalizaci\'on.
 \end{metodologiabox}
 
 \begin{solucionbox}[Soluci\'on Detallada (Expansi\'on Expl\'icita del Circuito)]

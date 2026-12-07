@@ -34,17 +34,8 @@ OUTPUT_DIR = Path(__file__).resolve().parents[2] / "outputs"
 def verify_parameter_shift() -> None:
     """Compara gradiente exacto parameter-shift vs diferencias finitas centrales."""
     dev = qml.device("default.qubit", wires=2)
-
-    @qml.qnode(dev)
-    def circuit(theta: float) -> float:
-        qml.RY(theta, wires=0)
-        qml.CNOT(wires=[0, 1])
-        qml.RZ(0.7 * theta, wires=1)
-        return qml.expval(qml.PauliZ(0) @ qml.PauliZ(1))
-
     theta_val = 0.83
-    # Parameter-shift manual para un parámetro con dos apariciones: usamos qml.grad
-    # y verificamos además sobre circuito de parámetro único simple
+
     @qml.qnode(dev)
     def single_param(theta: float) -> float:
         qml.RX(0.4, wires=0)

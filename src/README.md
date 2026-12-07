@@ -21,7 +21,7 @@ Esta carpeta contiene **13 scripts ejecutables y autocontenidos** organizados en
 ## Convención de Orden de Qubits (Muy Importante)
 
 Al estudiar y combinar múltiples SDKs, presta atención al orden de los bits:
-- **`NumPy` y `PennyLane` (Big-Endian):** El qubit `0` corresponde al **bit más significativo** (eje `0` del tensor o primer factor del producto tensorial $\ket{q_0 q_1 \dots q_{n-1}}$). Por ejemplo, $\ket{10}$ tiene índice `2`.
+- **`NumPy` y `PennyLane` (Big-Endian):** El qubit `0` corresponde al **bit más significativo** (eje `0` del tensor o primer factor del producto tensorial $|q_0 q_1 \dots q_{n-1}\rangle$). Por ejemplo, $|10\rangle$ tiene índice `2`.
 - **`Qiskit` (Little-Endian en bitstrings y registros):** Al imprimir conteos (`counts`), el qubit `0` aparece en el **extremo derecho** del string (`q_{n-1}...q_1 q_0`). Por ello, en `grover_amplitud_qiskit.py` y `transpilacion_ruido_y_zne_qiskit.py` verás inversiones explícitas (`[::-1]`) al mapear bitstrings a índices de qubit.
 
 ---

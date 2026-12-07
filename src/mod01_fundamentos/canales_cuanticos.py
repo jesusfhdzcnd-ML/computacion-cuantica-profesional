@@ -89,10 +89,8 @@ def verify_cptp(kraus_ops: list[np.ndarray], name: str) -> None:
 
     j_mat = choi_matrix(kraus_ops)
     min_eval = float(np.min(np.linalg.eigvalsh(0.5 * (j_mat + j_mat.conj().T))))
-    # Traza parcial sobre el sistema de salida (ejes 1 y 3) debe dar I_d
+    # Traza parcial sobre el sistema de salida (ejes 1 y 3): Tr_B(J)_{a,b} = sum_i J_{(a,i),(b,i)} debe dar I_d
     j_tensor = j_mat.reshape(d, d, d, d)
-    tr_out = np.einsum("aibj->ab", j_tensor[:, :, :, :]).copy()
-    # Mejor explícito: Tr_B(J)_{a,b} = sum_i J_{(a,i),(b,i)}
     tr_b = np.trace(j_tensor, axis1=1, axis2=3)
     choi_tp_err = float(np.linalg.norm(tr_b - np.eye(d)))
 

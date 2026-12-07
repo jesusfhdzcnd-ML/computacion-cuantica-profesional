@@ -86,9 +86,9 @@ Cada aplicación alternada de $U$ y $U^\dagger$ separada por rotaciones controla
 | Algoritmo | Función objetivo $f(x)$ | Grado polinomial $d$ | Complejidad resultante |
 | :--- | :--- | :--- | :--- |
 | **Simulación Hamiltoniana** | $\cos(tx), \sin(tx)$ vía Jacobi-Anger | $\mathcal{O}\!\big(t + \frac{\log(1/\varepsilon)}{\log\log(1/\varepsilon)}\big)$ | Óptima en $t$ y $\varepsilon$ |
-| **Sistemas Lineales (QLSP)** | $\frac{\delta}{x}$ para $|x| \ge \delta = 1/\kappa$ | $\mathcal{O}(\kappa \log(\kappa/\varepsilon))$ | Exponencialmente mejor en $\varepsilon$ que HHL |
+| **Sistemas Lineales (QLSP)** | $\frac{\delta}{x}$ para $\lvert x \rvert \ge \delta = 1/\kappa$ | $\mathcal{O}(\kappa \log(\kappa/\varepsilon))$ | Exponencialmente mejor en $\varepsilon$ que HHL |
 | **Amplificación de Amplitud** | $\mathrm{sgn}(x)$ cerca de $0$ | $\mathcal{O}(\frac{1}{\sqrt{a}}\log(1/\varepsilon))$ | Búsqueda de punto fijo sin sobre-rotación |
-| **Proyector al Estado Base** | $\Theta(\mu - x)$ (filtro escalón) | $\mathcal{O}(\frac{\alpha}{\Delta}\log(1/\varepsilon))$ | Prepara estado fundamental si $\langle\psi_0|\phi_{\text{init}}\rangle = \Omega(1)$ |
+| **Proyector al Estado Base** | $\Theta(\mu - x)$ (filtro escalón) | $\mathcal{O}(\frac{\alpha}{\Delta}\log(1/\varepsilon))$ | Prepara estado fundamental si $\langle\psi_0 \vert \phi_{\text{init}}\rangle = \Omega(1)$ |
 
 ---
 

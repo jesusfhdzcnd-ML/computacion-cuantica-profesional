@@ -10,9 +10,9 @@
 
 Un qubit lógico es un concepto abstracto; un qubit físico es un subsistema de dos niveles aislado dentro de un sistema cuántico de muchos niveles o modos. Ninguna plataforma domina hoy todos los ejes simultáneamente:
 
-| Plataforma | Codificación $\|0\rangle, \|1\rangle$ | Tiempo 2Q-gate | Fidelidad 2Q típica | Conectividad | Reto físico principal |
+| Plataforma | Codificación $\lvert 0\rangle, \lvert 1\rangle$ | Tiempo 2Q-gate | Fidelidad 2Q típica | Conectividad | Reto físico principal |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Superconductores (Transmon)** | Niveles anarmónicos de unión Josephson (cQED) | $20 - 200\text{ ns}$ | $99.0\% - 99.8\%$ | Plana local (heavy-hex / grid) | Fugas a $\|2\rangle$, TLS, diafonía, criogenia |
+| **Superconductores (Transmon)** | Niveles anarmónicos de unión Josephson (cQED) | $20 - 200\text{ ns}$ | $99.0\% - 99.8\%$ | Plana local (heavy-hex / grid) | Fugas a $\lvert 2\rangle$, TLS, diafonía, criogenia |
 | **Iones Atrapados ($^{171}\text{Yb}^+, ^{40}\text{Ca}^+$)** | Estados hiperfinos / ópticos + modos fonónicos | $10 - 200\,\mu\text{s}$ | $99.5\% - 99.9\%$ | All-to-all (por cadena) o QCCD | Velocidad de compuertas, calentamiento de modos |
 | **Átomos Neutros (Rydberg)** | Niveles hiperfinos + excitación Rydberg en pinzas ópticas | $0.2 - 1\,\mu\text{s}$ | $99.3\% - 99.5\%$ | Reconfigurable dinámicamente | Pérdida de átomos, tasas de reloj, láseres |
 | **Espines en Silicio (Dots)** | Espín electrónico / nuclear en puntos cuánticos | $10 - 100\text{ ns}$ | $99.0\% - 99.6\%$ | Local 1D/2D muy densa | Variabilidad nanométrica (*valley splitting*), carga $1/f$ |

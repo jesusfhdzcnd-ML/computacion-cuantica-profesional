@@ -42,7 +42,7 @@ Todas las figuras se generan automáticamente al ejecutar [`scripts/run_all.py`]
 | Barren Plateaus: Global vs. Local (Módulo 05) | Control de Transmon y Pulsos DRAG (Módulo 06) |
 | :---: | :---: |
 | ![Barren Plateaus](outputs/mod05_barren_plateaus.png) | ![DRAG y Ramsey](outputs/mod06_transmon_drag_y_ramsey.png) |
-| *Colapso exponencial de $\mathrm{Var}[\partial_{\theta_0}C]$ para observable global $Z^{\otimes n}$ frente a paisaje entrenable local.* | *Integración Lindblad en qutrit: supresión de fuga a $\|2\rangle$ en $6.8\times$ con DRAG e interferometría de Ramsey $T_2$.* |
+| *Colapso exponencial de $\mathrm{Var}[\partial_{\theta_0}C]$ para observable global $Z^{\otimes n}$ frente a paisaje entrenable local.* | *Integración Lindblad en qutrit: supresión de fuga a $\lvert 2\rangle$ en $6.8\times$ con DRAG e interferometría de Ramsey $T_2$.* |
 
 | Mitigación REM + ZNE Richardson (Módulo 06) | Umbral del Surface Code Rotado (Módulo 07) |
 | :---: | :---: |
@@ -164,7 +164,7 @@ python scripts/run_all.py
 
 ## Convenciones Matemáticas
 
-- **Orden de qubits:** En `NumPy`/`PennyLane`, el qubit `0` es el bit más significativo (big-endian $\ket{q_0 q_1 \dots q_{n-1}}$); en `Qiskit`, los bitstrings impresos siguen convención little-endian ($\ket{q_{n-1}\dots q_1 q_0}$). Consulta [`src/README.md`](src/README.md) para ver cómo se mapean entre sí.
+- **Orden de qubits:** En `NumPy`/`PennyLane`, el qubit `0` es el bit más significativo (big-endian $|q_0 q_1 \dots q_{n-1}\rangle$); en `Qiskit`, los bitstrings impresos siguen convención little-endian ($|q_{n-1}\dots q_1 q_0\rangle$). Consulta [`src/README.md`](src/README.md) para ver cómo se mapean entre sí.
 - **Unidades:** Unidades atómicas ($\text{Ha}, a_0$) en química cuántica; $\hbar = 1$ en dinámica Hamiltoniana y control de pulsos (frecuencias en $\text{MHz}/\text{GHz}$ en transmons).
 - **Entropía:** La entropía de von Neumann $S(\rho) = -\mathrm{Tr}(\rho \log_2 \rho)$ se expresa en **bits** (base 2), de modo que un par de Bell tiene $S(\rho_A) = 1\text{ bit}$.
 
