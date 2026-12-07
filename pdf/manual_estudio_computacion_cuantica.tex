@@ -1,0 +1,157 @@
+\documentclass[11pt,letterpaper,oneside]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noquoting]{babel}
+\decimalpoint
+\usepackage{lmodern}
+\usepackage[margin=2.2cm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\graphicspath{{../outputs/}}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable,skins}
+\usepackage{hyperref}
+
+% Paleta profesional sobria para lectura y estudio impreso o en tablet
+\definecolor{NavyPrimary}{HTML}{1B365D}
+\definecolor{TealMethod}{HTML}{0F6B66}
+\definecolor{SlateProblem}{HTML}{334155}
+\definecolor{BlueSoft}{HTML}{F0F5FA}
+\definecolor{TealSoft}{HTML}{EFF8F7}
+\definecolor{SlateSoft}{HTML}{F8FAFC}
+\definecolor{AmberAlt}{HTML}{9A5B13}
+\definecolor{AmberSoft}{HTML}{FDF8EE}
+\definecolor{SummarySoft}{HTML}{EDF2F8}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=NavyPrimary,
+    urlcolor=TealMethod,
+    citecolor=NavyPrimary,
+    pdftitle={Manual de Estudio y Problemas Resueltos de Computacion Cuantica para Fisicos},
+    pdfauthor={Guia Profesional de Computacion Cuantica}
+}
+
+% Encabezados y pies de pagina
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{SlateProblem}\leftmark}
+\fancyhead[R]{\small\color{SlateProblem}Computaci\'on Cu\'antica para F\'isicos}
+\fancyfoot[C]{\small\color{SlateProblem}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Macros cuanticas estandar
+\newcommand{\ket}[1]{\left|#1\right\rangle}
+\newcommand{\bra}[1]{\left\langle#1\right|}
+\newcommand{\braket}[2]{\left\langle#1\,\middle|\,#2\right\rangle}
+\newcommand{\ketbra}[2]{\left|#1\right\rangle\!\left\langle#2\right|}
+\newcommand{\mel}[3]{\left\langle#1\middle|#2\middle|#3\right\rangle}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\id}{I}
+\newcommand{\Ftwo}{\mathbb{F}_2}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+% Entornos pedagogicos breakable para lectura comoda
+\newtcolorbox{resumenbox}[1][S\'intesis Conceptual y F\'ormulas Clave]{
+    enhanced, breakable,
+    colback=SummarySoft, colframe=NavyPrimary,
+    fonttitle=\bfseries\sffamily, title={#1},
+    boxrule=0.8pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt
+}
+
+\newtcolorbox{problemabox}[1]{
+    enhanced, breakable,
+    colback=SlateSoft, colframe=SlateProblem,
+    borderline west={3pt}{0pt}{SlateProblem},
+    fonttitle=\bfseries\sffamily, title={#1},
+    boxrule=0.5pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt
+}
+
+\newtcolorbox{metodologiabox}[1][Metodolog\'ia de Resoluci\'on]{
+    enhanced, breakable,
+    colback=TealSoft, colframe=TealMethod,
+    fonttitle=\bfseries\sffamily, title={#1},
+    boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt
+}
+
+\newtcolorbox{solucionbox}[1][Soluci\'on Detallada (M\'etodo Est\'andar)]{
+    enhanced, breakable,
+    colback=BlueSoft, colframe=NavyPrimary!70!white,
+    fonttitle=\bfseries\sffamily, title={#1},
+    boxrule=0.5pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt
+}
+
+\newtcolorbox{alternativabox}[1][M\'etodos Alternativos y Perspectivas]{
+    enhanced, breakable,
+    colback=AmberSoft, colframe=AmberAlt,
+    fonttitle=\bfseries\sffamily, title={#1},
+    boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt
+}
+
+\setlist[itemize]{leftmargin=1.4em, itemsep=2pt}
+\setlist[enumerate]{leftmargin=1.6em, itemsep=3pt}
+
+\begin{document}
+
+% Portada
+\begin{titlepage}
+    \centering
+    \vspace*{1.8cm}
+    {\color{NavyPrimary}\rule{\textwidth}{1.5pt}}\par
+    \vspace{0.8cm}
+    {\Huge\bfseries\color{NavyPrimary} Computaci\'on Cu\'antica para F\'isicos\par}
+    \vspace{0.4cm}
+    {\Large\color{TealMethod} Manual de Estudio Offline, Metodolog\'ia y Problemas Resueltos\\por M\'ultiples M\'etodos\par}
+    \vspace{0.8cm}
+    {\color{NavyPrimary}\rule{\textwidth}{1.5pt}}\par
+    \vspace{1.4cm}
+
+    \begin{tcolorbox}[colback=SlateSoft, colframe=SlateProblem, width=0.92\textwidth, arc=3pt]
+        \textbf{Prop\'osito de este volumen:}\\[4pt]
+        Dise\~nado para estudiar sin computadora, repasar en tablet o papel, y consolidar el dominio t\'ecnico mediante \textbf{16 problemas de nivel posgrado/investigaci\'on} completamente resueltos paso a paso, acompa\~nados de su \textbf{metodolog\'ia de ataque} y \textbf{m\'etodos alternativos de resoluci\'on} (algebraicos, geom\'etricos, variacionales y de espacio de Liouville/$\Ftwo$).
+    \end{tcolorbox}
+
+    \vspace{1.2cm}
+    \small
+    \begin{tabular}{@{}lp{9.6cm}@{}}
+        \toprule
+        \textbf{Contenido} & \textbf{Cobertura} \\
+        \midrule
+        M\'odulos 01--02 & Informaci\'on Cu\'antica, CPTP, QFT, QPE, Shor, Grover \\
+        M\'odulo 03 & Unificaci\'on Algor\'itmica: LCU, Block-Encoding, QSP y QSVT \\
+        M\'odulos 04--05 & Mapeos Fermi\'onicos, Trotter, VQE, QAOA, Kernels y Barren Plateaus \\
+        M\'odulos 06--07 & Hardware, Lindblad, DRAG, Mitigaci\'on ZNE, Estabilizadores y Surface Code \\
+        M\'odulo 08 y Ap\'endice & Estrategia de Especializaci\'on, Cronograma y Formulario de Bolsillo \\
+        \bottomrule
+    \end{tabular}
+    \normalsize
+
+    \vfill
+    {\small\color{SlateProblem} Compilado para el proyecto \texttt{computacion-cuantica-profesional} (Edici\'on 1.0)\par}
+\end{titlepage}
+
+\tableofcontents
+\listoffigures
+\clearpage
+
+\input{capitulos/cap01_fundamentos}
+\input{capitulos/cap02_algoritmos_clasicos}
+\input{capitulos/cap03_qsp_qsvt}
+\input{capitulos/cap04_simulacion_quimica}
+\input{capitulos/cap05_qml_optimizacion}
+\input{capitulos/cap06_hardware_ruido}
+\input{capitulos/cap07_qec_ftqc}
+\input{capitulos/cap08_especializacion_ruta}
+
+\appendix
+\input{capitulos/apendice_a_formulario}
+
+\end{document}

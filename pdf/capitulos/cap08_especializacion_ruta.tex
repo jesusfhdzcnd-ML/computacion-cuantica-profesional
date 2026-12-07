@@ -1,0 +1,52 @@
+\chapter{Especializaci\'on Profesional, Hoja de Ruta y Proyectos Capstone}
+
+\begin{resumenbox}
+\textbf{Las 6 \'Areas de Especializaci\'on para F\'isicos Egresados:}
+\begin{enumerate}
+    \item \textbf{Algoritmos, QSVT y Complejidad:} Block-encoding, estimaci\'on de recursos FTQC, cotas inferiores.
+    \item \textbf{Correcci\'on de Errores (QEC / FTQC):} C\'odigos qLDPC, Surface Codes, decodificadores MWPM / BP+OSD, Lattice Surgery. (\emph{Demanda industrial cr\'itica}.)
+    \item \textbf{Hardware, Control y Sistemas Abiertos:} cQED/transmons, iones atrapados, Rydberg, Lindblad, pulsos DRAG/GRAPE.
+    \item \textbf{Simulaci\'on Cu\'antica y Qu\'imica/Materiales:} Mapeos fermi\'onicos, Trotter-Suzuki, DMRG/Tensor Networks, QPE/VQE.
+    \item \textbf{Compiladores, Mitigaci\'on y HPC Cu\'antico:} Transpilaci\'on, s\'intesis Clifford+$T$, redes tensoriales MPS/GPU, QEM.
+    \item \textbf{QML y Optimizaci\'on (Enfoque Te\'orico Cr\'itico):} Barren Plateaus, \'algebras de Lie din\'amicas, QML equivariante, dequantization.
+\end{enumerate}
+\end{resumenbox}
+
+\section{Matriz Comparativa de Decisi\'on}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{3.6cm}p{2.4cm}p{2.9cm}p{4.8cm}@{}}
+\toprule
+\textbf{\'Area} & \textbf{Demanda} & \textbf{Teor\'ia / SW / Lab} & \textbf{Ventaja del F\'isico} \\
+\midrule
+Algoritmos / QSVT & Media-Alta & 75\% / 25\% / 0\% & An\'alisis funcional y simetr\'ias \\
+QEC / FTQC & \textbf{Muy Alta} & 50\% / 50\% / 0\% & Vidrios de esp\'in, $\Ftwo$, topolog\'ia \\
+Hardware / Control & \textbf{Muy Alta} & 40\% / 30\% / 30\% & cQED, \'optica cu\'antica, Lindblad \\
+Simulaci\'on / Qu\'imica & Alta & 55\% / 45\% / 0\% & Muchos cuerpos y materia condensada \\
+Compiladores / HPC & Alta & 20\% / 80\% / 0\% & F\'isica computacional y redes tensoriales \\
+QML Te\'orico & Media & 50\% / 50\% / 0\% & Rigor frente a \emph{barren plateaus} \\
+\bottomrule
+\end{tabular}
+\caption{Comparativa estrat\'egica para elegir especializaci\'on tras completar los M\'odulos 01--07.}
+\end{table}
+
+\section{Plan de Estudio Offline y Pr\'actica (24--36 Semanas)}
+
+\begin{enumerate}
+    \item \textbf{Fase 1 (Semanas 1--6):} M\'odulos 01 y 02. Dominar canales CPTP, matriz de Choi, QFT, QPE y Grover sin mirar la computadora; rehacer los Problemas 1.1--2.2 en papel.
+    \item \textbf{Fase 2 (Semanas 7--16):} M\'odulos 03 y 04. Dominar LCU, QSP/QSVT, Jordan-Wigner, Trotter-Suzuki y VQE vs. QPE (Problemas 3.1--4.3).
+    \item \textbf{Fase 3 (Semanas 17--26):} M\'odulos 05, 06 y 07. Comprender barren plateaus, Lindblad, DRAG, ZNE, formalismo estabilizador y Surface Codes (Problemas 5.1--7.2).
+    \item \textbf{Fase 4 (Semanas 27--36):} Elegir un Proyecto Capstone (ver el M\'odulo 08 del repositorio en \texttt{docs/}) y publicarlo con pruebas reproducibles y reporte t\'ecnico.
+\end{enumerate}
+
+\section{Bibliograf\'ia Esencial para Estudio Profundo}
+\begin{itemize}
+    \item M. A. Nielsen \& I. L. Chuang, \emph{Quantum Computation and Quantum Information} (Cambridge).
+    \item J. Watrous, \emph{The Theory of Quantum Information} (Cambridge) --- rigor matem\'atico de canales y normas.
+    \item J. M. Martyn et al., \emph{Grand Unification of Quantum Algorithms}, PRX Quantum \textbf{2}, 040203 (2021).
+    \item P. Krantz et al., \emph{A quantum engineer's guide to superconducting qubits}, Appl. Phys. Rev. \textbf{6}, 021318 (2019).
+    \item A. G. Fowler et al., \emph{Surface codes: Towards practical large-scale quantum computation}, Phys. Rev. A \textbf{86}, 032324 (2012).
+    \item M. Larocca et al., \emph{A Review of Barren Plateaus in Variational Quantum Computing}, arXiv:2405.00781 (2024).
+\end{itemize}

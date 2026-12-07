@@ -1,0 +1,19 @@
+[project]
+name = "computacion-cuantica-profesional"
+version = "1.0.0"
+description = "Guía profesional de computación cuántica para físicos egresados: teoría rigurosa y código multi-SDK ejecutable."
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "numpy>=1.26,<3",
+    "scipy>=1.11",
+    "matplotlib>=3.8",
+    "qiskit>=1.2",
+    "qiskit-aer>=0.15",
+    "pennylane>=0.38",
+    "stim>=1.13",
+    "pymatching>=2.2",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

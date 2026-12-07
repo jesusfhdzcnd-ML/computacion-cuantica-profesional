@@ -1,0 +1,48 @@
+\chapter{Formulario Maestro de Bolsillo}
+
+\section*{A.1 Matrices de Pauli y Exponenciales}
+\[
+X = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}, \qquad
+Y = \begin{pmatrix} 0 & -i \\ i & 0 \end{pmatrix}, \qquad
+Z = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}, \qquad
+H = \frac{X + Z}{\sqrt{2}}.
+\]
+Para cualquier operador involutivo $P^2 = I$ (en particular toda cadena de Pauli $P \in \{I,X,Y,Z\}^{\otimes n}$):
+\[
+e^{-i\theta P} = \cos\theta\,I - i\sin\theta\,P, \qquad R_P(\phi) = e^{-i\frac{\phi}{2}P}.
+\]
+Identidades \'utiles: $[X, Y] = 2iZ$ (c\'iclico), $\{P_i, P_j\} = 2\delta_{ij}I$ para $i,j \in \{1,2,3\}$.
+
+\section*{A.2 Tabla de Conjugaci\'on del Grupo de Clifford}
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Compuerta $U$} & \textbf{$U X U^\dagger$} & \textbf{$U Z U^\dagger$} \\
+\midrule
+$H$ (Hadamard) & $Z$ & $X$ \\
+$S = \operatorname{diag}(1, i)$ & $Y$ & $Z$ \\
+$T = \operatorname{diag}(1, e^{i\pi/4})$ & $\frac{X + Y}{\sqrt{2}}$ (no Clifford) & $Z$ \\
+$\mathrm{CNOT}_{c\to t}$ & $X_c \otimes I_t \mapsto X_c \otimes X_t$ & $Z_c \otimes I_t \mapsto Z_c \otimes I_t$ \\
+$\mathrm{CNOT}_{c\to t}$ & $I_c \otimes X_t \mapsto I_c \otimes X_t$ & $I_c \otimes Z_t \mapsto Z_c \otimes Z_t$ \\
+$\mathrm{CZ}_{1,2}$ & $X_1 \otimes I_2 \mapsto X_1 \otimes Z_2$ & $Z_1 \otimes I_2 \mapsto Z_1 \otimes I_2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{A.3 Operadores de Kraus Can\'onicos (1 Qubit)}
+\begin{itemize}
+    \item \textbf{Amplitude Damping ($\gamma = 1 - e^{-t/T_1}$):} $K_0 = \begin{pmatrix} 1 & 0 \\ 0 & \sqrt{1-\gamma} \end{pmatrix}$, $K_1 = \begin{pmatrix} 0 & \sqrt{\gamma} \\ 0 & 0 \end{pmatrix}$.
+    \item \textbf{Phase Damping ($\lambda = 1 - e^{-2t/T_\phi}$):} $K_0 = \begin{pmatrix} 1 & 0 \\ 0 & \sqrt{1-\lambda} \end{pmatrix}$, $K_1 = \begin{pmatrix} 0 & 0 \\ 0 & \sqrt{\lambda} \end{pmatrix}$.
+    \item \textbf{Depolarizing ($p$):} $K_0 = \sqrt{1-\frac{3p}{4}}I$, $K_{1,2,3} = \frac{\sqrt{p}}{2}\{X, Y, Z\}$.
+\end{itemize}
+
+\section*{A.4 F\'ormulas Clave de Algoritmos, Simulaci\'on y QEC}
+\begin{itemize}
+    \item \textbf{Grover:} $\sin\theta = \sqrt{M/N}$, $P(k) = \sin^2((2k+1)\theta)$, $k^* = \lfloor \frac{\pi}{4\theta} \rfloor$.
+    \item \textbf{Jordan-Wigner:} $a_j^\dagger = \left(\prod_{k<j} Z_k\right)\frac{X_j - iY_j}{2}$, $n_j = \frac{I - Z_j}{2}$.
+    \item \textbf{Trotter:} $S_1(t/r)^r$ error $\mathcal{O}(t^2/r)$; $S_2(t/r)^r$ error $\mathcal{O}(t^3/r^2)$.
+    \item \textbf{Parameter-Shift ($r = 1/2$):} $\partial_\theta f(\theta) = \frac{1}{2}\big[f(\theta + \pi/2) - f(\theta - \pi/2)\big]$.
+    \item \textbf{Coherencia:} $\frac{1}{T_2} = \frac{1}{2T_1} + \frac{1}{T_\phi}$.
+    \item \textbf{Conmutatividad Simpl\'ectica $\Ftwo$:} $x_1\cdot z_2 + z_1\cdot x_2 \equiv 0 \pmod 2$.
+    \item \textbf{Umbral Surface Code:} $p_L \propto (p/p_{\mathrm{th}})^{(d+1)/2}$, qubits f\'isicos $= 2d^2 - 1$.
+\end{itemize}

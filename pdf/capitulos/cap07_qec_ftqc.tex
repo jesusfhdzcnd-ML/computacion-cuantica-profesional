@@ -1,0 +1,112 @@
+\chapter{Correcci\'on de Errores Cu\'anticos (QEC) y Tolerancia a Fallos}
+
+\begin{resumenbox}
+\textbf{Estabilizadores, C\'odigos CSS, Surface Code y Umbral:}
+\begin{itemize}
+    \item \textbf{C\'odigo Estabilizador $[[n, k, d]]$:} Subgrupo abeliano $\mathcal{S} = \langle g_1, \dots, g_{n-k}\rangle < \mathcal{P}_n$ ($-I\notin\mathcal{S}$). Corrige hasta $t = \lfloor(d-1)/2\rfloor$ errores arbitrarios gracias a la discretizaci\'on por medici\'on de s\'indromes.
+    \item \textbf{Formalismo Simpl\'ectico sobre $\Ftwo$:} Todo operador de Pauli se mapea a $v = (e_X \mid e_Z) \in \Ftwo^{2n}$. Dos Paulis conmutan si y solo si $x_1\cdot z_2 + z_1\cdot x_2 \equiv 0 \pmod 2$.
+    \item \textbf{C\'odigos CSS:} Separaci\'on en bloques $H_X$ y $H_Z$ con $H_X H_Z^T \equiv 0 \pmod 2$. Ejemplo can\'onico: Steane $[[7,1,3]]$ con $H_X = H_Z = H_{\mathrm{Hamming}}$.
+    \item \textbf{Surface Code Rotado $[[d^2, 1, d]]$:} Usa $2d^2 - 1$ qubits f\'isicos (datos + ancillas) con conectividad planar a primeros vecinos. Decodificado por MWPM (\texttt{PyMatching}), cumple por debajo del umbral $p < p_{\mathrm{th}}$:
+    \[
+    p_L \approx C \left(\frac{p}{p_{\mathrm{th}}}\right)^{(d+1)/2}.
+    \]
+    \item \textbf{Teorema de Eastin-Knill:} Ning\'un c\'odigo QEC admite un conjunto universal de compuertas transversales. Las compuertas no-Clifford ($T$) requieren destilaci\'on/cultivo de estados m\'agicos.
+\end{itemize}
+\end{resumenbox}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.84\textwidth]{mod07_surface_code_threshold.png}
+    \caption{Simulaci\'on de umbral del Surface Code rotado ($d \in \{3, 5, 7\}$, $20\,000$ trayectorias/punto) con \texttt{Stim} + \texttt{PyMatching}, mostrando el cruce cr\'itico en $p_{\mathrm{th}} \approx 0.66\%$.}
+    \label{fig:mod07_threshold}
+\end{figure}
+
+% -------------------------------------------------------------------------
+\begin{problemabox}{Problema 7.1: C\'odigo de Steane $[[7,1,3]]$, S\'indrome de $Y_4$ y Transversalidad de $\bar{H}$}
+El c\'odigo de Steane $[[7, 1, 3]]$ se define mediante la matriz de paridad de Hamming $[7,4,3]$ (indexando qubits $q=0,\dots,6$):
+\[
+H_{\mathrm{Hamming}} = \begin{pmatrix}
+0 & 0 & 0 & 1 & 1 & 1 & 1 \\
+0 & 1 & 1 & 0 & 0 & 1 & 1 \\
+1 & 0 & 1 & 0 & 1 & 0 & 1
+\end{pmatrix}.
+\]
+(a) Calcule el s\'indrome $(s_Z, s_X)$ para el error $E = Y_4$ (actuando en el qubit indexado por $q=4$) por \'algebra de Pauli y por producto simpl\'ectico sobre $\Ftwo$.
+(b) Demuestre que la compuerta transversal $\bar{H} = H^{\otimes 7}$ preserva el subespacio de c\'odigo y realiza una Hadamard l\'ogica sobre $(\bar{X}, \bar{Z}) = (X^{\otimes 7}, Z^{\otimes 7})$.
+\end{problemabox}
+
+\begin{metodologiabox}
+En c\'odigos CSS podemos trabajar directamente con reglas de anticonmutaci\'on de Pauli ($XZ=-ZX$) o traducir inmediatamente a vectores binarios sobre $\Ftwo$ donde el s\'indrome es una multiplicaci\'on matricial $s_Z = H_{\mathrm{Hamming}} e_X^T \pmod 2$, $s_X = H_{\mathrm{Hamming}} e_Z^T \pmod 2$.
+\end{metodologiabox}
+
+\begin{solucionbox}[Soluci\'on Detallada (Formalismo Simpl\'ectico sobre $\Ftwo$)]
+\textbf{(a) S\'indrome de $Y_4$:} Un error $Y_4 = i X_4 Z_4$ tiene soporte tanto en la parte $X$ como en la parte $Z$ en la posici\'on $q=4$ (quinto bit, vector unitario $u_4 = (0,0,0,0,1,0,0)^T$):
+\[
+e_X = u_4, \qquad e_Z = u_4.
+\]
+Multiplicando por $H_{\mathrm{Hamming}}$ sobre $\Ftwo$, extraemos simplemente la columna $4$ (indexada desde $0$):
+\[
+s_Z = H_{\mathrm{Hamming}} e_X^T = \begin{pmatrix} 1 \\ 0 \\ 1 \end{pmatrix}, \qquad s_X = H_{\mathrm{Hamming}} e_Z^T = \begin{pmatrix} 1 \\ 0 \\ 1 \end{pmatrix}.
+\]
+N\'otese que $(101)_2 = 5 = q + 1$: la columna $q$ de $H_{\mathrm{Hamming}}$ es la representaci\'on binaria de $q+1$. Como $s_Z = s_X = (1,0,1)^T \neq 0$, el decodificador identifica de manera \'unica un error simult\'aneo $X_4$ y $Z_4$, es decir, $Y_4$.
+
+\textbf{(b) Transversalidad de $\bar{H}$:}
+Bajo conjugaci\'on por $H^{\otimes 7}$, sabemos que $H X H^\dagger = Z$ y $H Z H^\dagger = X$. Como $H_X = H_Z = H_{\mathrm{Hamming}}$ (c\'odigo autodual CSS), los generadores estabilizadores de tipo $X$ ($g_i^X$) se intercambian exactamente con los de tipo $Z$ ($g_i^Z$):
+\[
+\bar{H}\, g_i^X\, \bar{H}^\dagger = g_i^Z \in \mathcal{S}, \qquad \bar{H}\, g_i^Z\, \bar{H}^\dagger = g_i^X \in \mathcal{S}.
+\]
+Al dejar el grupo estabilizador $\mathcal{S}$ globalmente invariante, $\bar{H}$ mapea el espacio de c\'odigo $\mathcal{C}$ en s\'i mismo. Adem\'as, sobre los operadores l\'ogicos $\bar{X} = X^{\otimes 7}$ y $\bar{Z} = Z^{\otimes 7}$:
+\[
+\bar{H} \bar{X} \bar{H}^\dagger = Z^{\otimes 7} = \bar{Z}, \qquad \bar{H} \bar{Z} \bar{H}^\dagger = X^{\otimes 7} = \bar{X},
+\]
+implementando exactamente una Hadamard l\'ogica sin acoplar qubits dentro del bloque.
+\end{solucionbox}
+
+\begin{alternativabox}
+\textbf{M\'etodo Alternativo para (a) — Conmutaci\'on Directa de Paulis:}
+Escribimos los 6 generadores:
+\begin{align*}
+g_1^Z &= Z_3 Z_4 Z_5 Z_6, & g_2^Z &= Z_1 Z_2 Z_5 Z_6, & g_3^Z &= Z_0 Z_2 Z_4 Z_6, \\
+g_1^X &= X_3 X_4 X_5 X_6, & g_2^X &= X_1 X_2 X_5 X_6, & g_3^X &= X_0 X_2 X_4 X_6.
+\end{align*}
+Como $Y_4$ anticonmuta tanto con $Z_4$ como con $X_4$, el error $Y_4$ anticonmuta con exactamente aquellos generadores que contienen el \'indice $4$: $\{g_1^Z, g_3^Z\}$ y $\{g_1^X, g_3^X\}$, produciendo autovalores $(-1, +1, -1)$ en ambos bloques, equivalente al s\'indrome binario $(1, 0, 1)$.
+\end{alternativabox}
+
+% -------------------------------------------------------------------------
+\begin{problemabox}{Problema 7.2: Estimaci\'on de Distancia y Qubits F\'isicos en Surface Code FTQC}
+Un procesador superconductor opera con tasa de error f\'isico $p = 2 \times 10^{-3}$ en un Surface Code rotado $[[d^2, 1, d]]$ cuyo umbral efectivo es $p_{\mathrm{th}} = 8 \times 10^{-3}$, siguiendo la ley de supresi\'on $p_L(d) \approx 0.1\,\left(\frac{p}{p_{\mathrm{th}}}\right)^{(d+1)/2}$.
+(a) Calcule la distancia m\'inima impar $d$ requerida para alcanzar una tasa de error l\'ogico por ronda $p_L \le 10^{-12}$ (nivel necesario para ejecutar algoritmos de $\sim 10^{10}$ operaciones l\'ogicas).
+(b) Determine cu\'antos qubits f\'isicos totales ($2d^2 - 1$) requiere un solo qubit l\'ogico a esa distancia y compare con el caso si el hardware mejora a $p = 1 \times 10^{-3}$.
+\end{problemabox}
+
+\begin{metodologiabox}
+Este c\'alculo de dimensionamiento de recursos (\emph{resource estimation}) es diario en arquitectura FTQC. Podemos resolverlo: (1) invirtiendo logar\'itmicamente la ley exponencial de supresi\'on $\Lambda = p_{\mathrm{th}}/p$; o (2) acotando combinatoriamente las cadenas de errores de peso $t+1 = (d+1)/2$ que percolan a trav\'es de la red.
+\end{metodologiabox}
+
+\begin{solucionbox}[Soluci\'on Detallada (Ley de Supresi\'on Exponencial $\Lambda$)]
+\textbf{(a) Distancia m\'inima para $p = 2 \times 10^{-3}$:}
+El factor de supresi\'on por incremento de $\Delta d = 2$ es $\Lambda = \frac{p_{\mathrm{th}}}{p} = \frac{8\times 10^{-3}}{2\times 10^{-3}} = 4$. Exigimos:
+\[
+0.1 \times 4^{-(d+1)/2} \le 10^{-12} \implies 4^{(d+1)/2} \ge 10^{11}.
+\]
+Tomando $\log_{10}$ en ambos lados ($\log_{10} 4 \approx 0.60206$):
+\[
+\frac{d+1}{2} \ge \frac{11}{\log_{10} 4} \approx 18.27 \implies \frac{d+1}{2} = 19 \implies d = 37.
+\]
+Verificaci\'on: $p_L(37) \approx 0.1 \times 4^{-19} = 3.64 \times 10^{-13} \le 10^{-12}$ (mientras $d=35$ dar\'ia $1.46 \times 10^{-12} > 10^{-12}$).
+
+\textbf{(b) Qubits f\'isicos e impacto de mejorar $p$ en $2\times$:}
+\begin{itemize}
+    \item Para $d = 37$: $N_{\mathrm{phys}} = 2(37)^2 - 1 = 2737$ qubits f\'isicos por qubit l\'ogico.
+    \item Si el hardware mejora a $p = 10^{-3}$ ($\Lambda = 8$):
+    \[
+    \frac{d'+1}{2} \ge \frac{11}{\log_{10} 8} \approx \frac{11}{0.90309} \approx 12.18 \implies \frac{d'+1}{2} = 13 \implies d' = 25.
+    \]
+    Entonces $N'_{\mathrm{phys}} = 2(25)^2 - 1 = 1249$ qubits f\'isicos. Reducir el error f\'isico a la mitad ahorra m\'as del $54\%$ de los qubits f\'isicos totales!
+\end{itemize}
+\end{solucionbox}
+
+\begin{alternativabox}
+\textbf{Perspectiva Alternativa — Cota Combinatoria de Caminos Percolantes:}
+En una red de distancia $d$, un error l\'ogico ocurre cuando un conjunto de errores de peso $w \ge t+1 = (d+1)/2$ induce que MWPM conecte bordes opuestos. El n\'umero de caminos autoevitantes de longitud $w$ crece como $\sim \mu^w$ (constante de conectividad $\mu \approx 3$ en la red cuadrada), dando $p_L \sim C(d) (\mu p)^{(d+1)/2}$, cuyo umbral te\'orico aparece cuando $\mu p_{\mathrm{th}} \sim 1$ (o m\'as precisamente ajustado por multiplicidad de cadenas de peso m\'inimo $\binom{d}{(d+1)/2}$ en el modelo de capacidad).
+\end{alternativabox}

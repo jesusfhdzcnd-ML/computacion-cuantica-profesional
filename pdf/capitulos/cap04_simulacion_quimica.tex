@@ -1,0 +1,181 @@
+\chapter{Simulaci\'on Cu\'antica, Materia Condensada y Qu\'imica Cu\'antica}
+
+\begin{resumenbox}
+\textbf{Fermiones, F\'ormulas Producto y Estado Fundamental:}
+\begin{itemize}
+    \item \textbf{Jordan-Wigner:} $a_j^\dagger = \left(\bigotimes_{k=0}^{j-1} Z_k\right) \frac{X_j - iY_j}{2}$, $n_j = a_j^\dagger a_j = \frac{I - Z_j}{2}$. Convierte anticonmutadores fermi\'onicos en conmutadores de esp\'in a costa de cadenas $Z$ de peso $\mathcal{O}(N)$.
+    \item \textbf{Trotter-Suzuki:} Para $H = A + B$ y paso $\Delta t = t/r$:
+    \[
+    S_1(\Delta t) = e^{-iA\Delta t}e^{-iB\Delta t}, \qquad S_2(\Delta t) = e^{-iA\Delta t/2}e^{-iB\Delta t}e^{-iA\Delta t/2}.
+    \]
+    Errores globales: $\norm{e^{-iHt} - S_1(t/r)^r} = \mathcal{O}(t^2/r)$ y $\norm{e^{-iHt} - S_2(t/r)^r} = \mathcal{O}(t^3/r^2)$.
+    \item \textbf{Precisi\'on Qu\'imica:} $\Delta E_{\mathrm{chem}} = 1.6 \times 10^{-3}\text{ Ha} \approx 1.0\text{ kcal/mol}$.
+    \item \textbf{VQE vs. QPE:} VQE minimiza $\mel{\psi(\vec{\theta})}{H}{\psi(\vec{\theta})}$ (NISQ, limitado por varianza de shots); QPE estima el espectro en era FTQC con precisi\'on $\mathcal{O}(1/\varepsilon)$.
+\end{itemize}
+\end{resumenbox}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.90\textwidth]{mod04_trotter_scaling.png}
+    \caption{Convergencia Trotter-Suzuki en el modelo de Ising transverso 1D ($L=6$): pendientes emp\'iricas $-1.053$ (orden 1) y $-2.008$ (orden 2), junto a la din\'amica de $\langle Z_0(t)\rangle$.}
+    \label{fig:mod04_trotter}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.80\textwidth]{mod04_vqe_h2_curva.png}
+    \caption{Curva de disociaci\'on de $\mathrm{H}_2$ (STO-3G reducido a 2 qubits) obtenida mediante VQE-UCCSD en PennyLane frente a Hartree-Fock y FCI exacto (error $< 10^{-10}\text{ Ha}$).}
+    \label{fig:mod04_vqe}
+\end{figure}
+
+% -------------------------------------------------------------------------
+\begin{problemabox}{Problema 4.1: Mapeo de Hopping Fermi\'onico a Distancia 2 (Jordan-Wigner vs. Majorana)}
+Considere el t\'ermino de salto (\emph{hopping}) de un electr\'on entre los orbitales $0$ y $2$ en una cadena de 3 esp\'in-orbitales:
+\[
+H_{\mathrm{hop}} = -t\left(a_0^\dagger a_2 + a_2^\dagger a_0\right).
+\]
+Transforme $H_{\mathrm{hop}}$ a operadores de Pauli usando (a) la sustituci\'on directa de Jordan-Wigner, y (b) el formalismo de operadores de Majorana, verificando que ambos coinciden y que el operador resultante conserva la paridad total de part\'iculas.
+\end{problemabox}
+
+\begin{metodologiabox}
+En $a_0^\dagger a_2$ aparece un qubit intermedio (el sitio $1$). La cadena de paridad de Jordan-Wigner garantiza la anticonmutaci\'on introduciendo $Z_1$. Podemos trabajar directamente con operadores escalera $\sigma^\pm = \frac{X \mp iY}{2}$ o descomponer cada fermi\'on en dos modos reales de Majorana $\gamma_{2j}, \gamma_{2j+1}$.
+\end{metodologiabox}
+
+\begin{solucionbox}[Soluci\'on Detallada (Sustituci\'on Directa Jordan-Wigner)]
+En Jordan-Wigner tenemos:
+\[
+a_0^\dagger = \frac{X_0 - iY_0}{2}, \qquad a_2 = Z_0 Z_1 \frac{X_2 + iY_2}{2}.
+\]
+Calculamos el producto $a_0^\dagger a_2$:
+\[
+a_0^\dagger a_2 = \left(\frac{X_0 - iY_0}{2} Z_0\right) \otimes Z_1 \otimes \frac{X_2 + iY_2}{2}.
+\]
+Usamos las relaciones de Pauli $X_0 Z_0 = -i Y_0$ y $Y_0 Z_0 = i X_0$:
+\[
+(X_0 - iY_0) Z_0 = -iY_0 - i(iX_0) = X_0 - iY_0.
+\]
+(N\'otese que $a_0^\dagger Z_0 = a_0^\dagger$ porque $Z_0\ket{0}=\ket{0}$). As\'i:
+\[
+a_0^\dagger a_2 = \frac{1}{4}(X_0 - iY_0) Z_1 (X_2 + iY_2) = \frac{1}{4}\big(X_0 Z_1 X_2 + Y_0 Z_1 Y_2 + i X_0 Z_1 Y_2 - i Y_0 Z_1 X_2\big).
+\]
+Sumando su adjunto $a_2^\dagger a_0 = (a_0^\dagger a_2)^\dagger$, los t\'erminos imaginarios se cancelan y los reales se duplican:
+\[
+H_{\mathrm{hop}} = -\frac{t}{2}\big(X_0 Z_1 X_2 + Y_0 Z_1 Y_2\big).
+\]
+La cadena $Z_1$ captura exactamente el signo fermi\'onico $(-1)^{n_1}$ cuando el orbital $1$ est\'a ocupado. Adem\'as, el operador n\'umero total tiene paridad $P = Z_0 Z_1 Z_2$, que conmuta con $X_0 Z_1 X_2$ y $Y_0 Z_1 Y_2$ (cada uno anticonmuta en $0$ y $2$, dos signos menos).
+\end{solucionbox}
+
+\begin{alternativabox}
+\textbf{M\'etodo Alternativo (Operadores de Majorana):}
+Definimos los $2N$ modos herm\'iticos de Majorana que satisfacen $\{\gamma_\mu, \gamma_\nu\} = 2\delta_{\mu\nu}$:
+\[
+\gamma_{2j} = a_j + a_j^\dagger = \left(\prod_{k<j} Z_k\right) X_j, \qquad \gamma_{2j+1} = -i(a_j - a_j^\dagger) = \left(\prod_{k<j} Z_k\right) Y_j.
+\]
+De aqu\'i $a_j^\dagger = \frac{1}{2}(\gamma_{2j} - i\gamma_{2j+1})$ y $a_j = \frac{1}{2}(\gamma_{2j} + i\gamma_{2j+1})$. Expandiendo $a_0^\dagger a_2 + a_2^\dagger a_0$ en Majoranas (usando $\gamma_\mu^\dagger = \gamma_\mu$ y anticonmutaci\'on):
+\[
+a_0^\dagger a_2 + a_2^\dagger a_0 = \frac{i}{2}\big(\gamma_0 \gamma_5 - \gamma_1 \gamma_4\big).
+\]
+Evaluando $\gamma_0 \gamma_5 = X_0 (Z_0 Z_1 Y_2) = (X_0 Z_0) Z_1 Y_2 = -i Y_0 Z_1 Y_2$ y $-\gamma_1 \gamma_4 = -Y_0 (Z_0 Z_1 X_2) = -i X_0 Z_1 X_2$:
+\[
+\frac{i}{2}(-i Y_0 Z_1 Y_2 - i X_0 Z_1 X_2) = \frac{1}{2}\big(X_0 Z_1 X_2 + Y_0 Z_1 Y_2\big).
+\]
+El m\'etodo de Majorana evita errores de signo en productos de m\'as de dos fermiones y es la base del mapeo de Bravyi-Kitaev y c\'odigos de superficie fermi\'onicos.
+\end{alternativabox}
+
+% -------------------------------------------------------------------------
+\begin{problemabox}{Problema 4.2: Escalamiento de Error de Trotter de Primer y Segundo Orden}
+Para $H = A + B$ con $[A, B] \neq 0$, demuestre:
+(a) El error local por paso $\Delta t$ de $S_1(\Delta t) = e^{-iA\Delta t}e^{-iB\Delta t}$ es $\mathcal{O}(\Delta t^2)$ proporcional a $[A, B]$.
+(b) El paso sim\'etrico $S_2(\Delta t) = e^{-iA\Delta t/2}e^{-iB\Delta t}e^{-iA\Delta t/2}$ tiene error local $\mathcal{O}(\Delta t^3)$, implicando un error global $\mathcal{O}(t^3/r^2)$.
+\end{problemabox}
+
+\begin{metodologiabox}
+Existen dos v\'ias de demostraci\'on: (1) la expansi\'on algebraica directa de Baker-Campbell-Hausdorff (BCH) orden a orden en $\Delta t$; y (2) el elegante argumento de simetr\'ia de inversi\'on temporal ($S_2(-\Delta t)S_2(\Delta t) = I$) que elimina todos los t\'erminos de orden par en la expansi\'on del generador efectivo sin hacer \'algebra de BCH completa.
+\end{metodologiabox}
+
+\begin{solucionbox}[Soluci\'on Detallada (Expansi\'on Baker-Campbell-Hausdorff)]
+\textbf{Parte (a):} Por la f\'ormula BCH, $e^X e^Y = \exp\!\left(X + Y + \frac{1}{2}[X,Y] + \frac{1}{12}[X,[X,Y]] + \dots\right)$. Con $X = -iA\Delta t$ e $Y = -iB\Delta t$:
+\[
+S_1(\Delta t) = \exp\!\left(-i(A+B)\Delta t - \frac{\Delta t^2}{2}[A, B] + \mathcal{O}(\Delta t^3)\right).
+\]
+Comparando en serie de Taylor con $U(\Delta t) = \exp(-i(A+B)\Delta t)$:
+\[
+U(\Delta t) - S_1(\Delta t) = \frac{\Delta t^2}{2}[A, B] + \mathcal{O}(\Delta t^3).
+\]
+Al encadenar $r = t/\Delta t$ pasos mediante la desigualdad telesc\'opica $\norm{U^r - V^r} \le r\norm{U - V}$ (v\'alida para operadores unitarios), obtenemos error global $r \cdot \frac{1}{2}\norm{[A,B]}(t/r)^2 = \frac{t^2}{2r}\norm{[A,B]} = \mathcal{O}(t^2/r)$.
+
+\textbf{Parte (b):} Aplicamos BCH dos veces para $S_2(\Delta t) = e^{-iA\Delta t/2} e^{-iB\Delta t} e^{-iA\Delta t/2}$. El t\'ermino cuadr\'atico en $e^{-iA\Delta t/2}e^{-iB\Delta t}$ es $-\frac{\Delta t^2}{4}[A, B]$, mientras que el producto por la derecha con $e^{-iA\Delta t/2}$ a\~nade $+\frac{\Delta t^2}{4}[B, -A]$? M\'as precisamente:
+\[
+e^{-iA\Delta t/2}\Big(-iB\Delta t - i\frac{A}{2}\Delta t + \frac{\Delta t^2}{4}[B, A] + \dots\Big)
+\]
+produce $-\frac{\Delta t^2}{4}[A, B] - \frac{\Delta t^2}{4}[B, A] = 0$. El primer t\'ermino de error no nulo aparece en orden $\Delta t^3$:
+\[
+\norm{U(\Delta t) - S_2(\Delta t)} \le \frac{\Delta t^3}{12}\norm{[A,[A,B]]} + \frac{\Delta t^3}{24}\norm{[B,[B,A]]} + \mathcal{O}(\Delta t^4).
+\]
+Multiplicando por $r$ pasos con $\Delta t = t/r$, el error global escala como $r \cdot \mathcal{O}((t/r)^3) = \mathcal{O}(t^3/r^2)$.
+\end{solucionbox}
+
+\begin{alternativabox}
+\textbf{M\'etodo Alternativo para (b) — Simetr\'ia de Inversi\'on Temporal:}
+Escribimos $S_2(\Delta t) = \exp(-i H_{\mathrm{eff}}(\Delta t)\,\Delta t)$, donde el generador efectivo admite expansi\'on en potencias $H_{\mathrm{eff}}(\Delta t) = H_0 + \Delta t H_1 + \Delta t^2 H_2 + \dots$ (con $H_0 = A+B$). Observamos directamente de su definici\'on sim\'etrica que:
+\[
+S_2(-\Delta t)\, S_2(\Delta t) = e^{+iA\Delta t/2} e^{+iB\Delta t} e^{+iA\Delta t/2} e^{-iA\Delta t/2} e^{-iB\Delta t} e^{-iA\Delta t/2} = \id,
+\]
+de modo que $S_2(-\Delta t) = S_2(\Delta t)^{-1}$. Por otro lado:
+\[
+S_2(\Delta t)^{-1} = \exp(+i H_{\mathrm{eff}}(\Delta t)\,\Delta t), \qquad S_2(-\Delta t) = \exp(+i H_{\mathrm{eff}}(-\Delta t)\,\Delta t).
+\]
+Igualando exponentes se cumple necesariamente $H_{\mathrm{eff}}(-\Delta t) = H_{\mathrm{eff}}(\Delta t)$, es decir, $H_{\mathrm{eff}}$ es una \textbf{funci\'on par} de $\Delta t$! Todos los t\'erminos impares ($H_1, H_3, \dots$) se anulan id\'enticamente, probando sin \'algebra BCH que el error en la fase es $\mathcal{O}(\Delta t^3)$. Este principio permite construir f\'ormulas de Suzuki de orden $2k$ de manera recursiva.
+\end{alternativabox}
+
+% -------------------------------------------------------------------------
+\begin{problemabox}{Problema 4.3: Resoluci\'on Anal\'itica del VQE de 2 Qubits para $\mathrm{H}_2$}
+El Hamiltoniano efectivo de $\mathrm{H}_2$ (STO-3G reducido) es $H = g_0 I + g_1 Z_0 + g_2 Z_1 + g_3 Z_0 Z_1 + g_4 Y_0 Y_1 + g_5 X_0 X_1$ con $g_2 = -g_1 < 0$ y $g_4 = g_5 > 0$. Considere el ansatz UCCSD $\ket{\psi(\theta)} = \exp(-i\theta X_0 Y_1)\ket{10}$.
+(a) Calcule la funci\'on de energ\'ia $E(\theta) = \mel{\psi(\theta)}{H}{\psi(\theta)}$ anal\'iticamente y halle el \'angulo \'optimo $\theta^*$ y la energ\'ia m\'inima $E_{\min}$.
+(b) Verifique con los coeficientes a $R = 0.75\text{ \AA}$ ($g_0=-0.3493$, $g_1=0.3915$, $g_3=0.0112$, $g_4=0.0906\text{ Ha}$) y calcule la energ\'ia de correlaci\'on $E_{\mathrm{HF}} - E_{\min}$.
+\end{problemabox}
+
+\begin{metodologiabox}
+Al ser un ansatz de 1 par\'ametro en un subespacio de dimensi\'on 2 ($\operatorname{span}\{\ket{10},\ket{01}\}$), podemos resolverlo: (1) evolucionando expl\'icitamente el ket $\ket{\psi(\theta)}$ (imagen de Schr\"odinger); o (2) diagonalizando directamente la matriz $2\times 2$ en el subespacio de paridad impar $\{\ket{10},\ket{01}\}$, lo que demuestra que el ansatz es \emph{exacto} (alcanza FCI).
+\end{metodologiabox}
+
+\begin{solucionbox}[Soluci\'on Detallada (Imagen de Schr\"odinger en Subespacio)]
+\textbf{(a)} Actuamos con $U(\theta) = \exp(-i\theta X_0 Y_1) = \cos\theta\, I - i\sin\theta\, X_0 Y_1$ sobre $\ket{10}$:
+\[
+X_0 Y_1 \ket{10} = (X\ket{1})\otimes(Y\ket{0}) = \ket{0}\otimes(i\ket{1}) = i\ket{01}.
+\]
+Por lo tanto, el estado variacional es real en la base computacional:
+\[
+\ket{\psi(\theta)} = \cos\theta\ket{10} + \sin\theta\ket{01}.
+\]
+Evaluamos los valores esperados en $\ket{\psi(\theta)}$:
+\begin{itemize}
+    \item $\langle I \rangle = 1$, $\langle Z_0 Z_1 \rangle = -1$ (ambos estados tienen paridad impar).
+    \item $\langle Z_0 \rangle = -\cos^2\theta + \sin^2\theta = -\cos 2\theta$, y $\langle Z_1 \rangle = +\cos 2\theta$.
+    \item Como $X_0 X_1\ket{10} = \ket{01}$ y $Y_0 Y_1\ket{10} = \ket{01}$, $\langle X_0 X_1 \rangle = \langle Y_0 Y_1 \rangle = 2\sin\theta\cos\theta = \sin 2\theta$.
+\end{itemize}
+Sustituyendo en $E(\theta)$ (con $g_2=-g_1$ y $g_5=g_4$):
+\[
+E(\theta) = (g_0 - g_3) - 2g_1\cos 2\theta + 2g_4\sin 2\theta.
+\]
+Minimizamos esta sinusoide escribi\'endola como $(g_0 - g_3) - R\cos(2\theta + \varphi)$:
+\[
+E_{\min} = (g_0 - g_3) - 2\sqrt{g_1^2 + g_4^2}, \qquad \tan(2\theta^*) = -\frac{g_4}{g_1}.
+\]
+
+\textbf{(b)} Para $R = 0.75\text{ \AA}$:
+\begin{itemize}
+    \item $E_{\mathrm{HF}} = E(0) = g_0 - g_3 - 2g_1 = -0.3493 - 0.0112 - 0.7830 = -1.143500\text{ Ha}$.
+    \item $E_{\min} = -0.3605 - 2\sqrt{0.3915^2 + 0.0906^2} = -0.3605 - 0.803693 = -1.164193\text{ Ha}$.
+    \item Energ\'ia de correlaci\'on recuperada: $\Delta E_{\mathrm{corr}} = 20.69\text{ mHa} \gg 1.6\text{ mHa}$ (indispensable para precisi\'on qu\'imica).
+\end{itemize}
+\end{solucionbox}
+
+\begin{alternativabox}
+\textbf{M\'etodo Alternativo (Diagonalizaci\'on Exacta del Bloque $2\times 2$):}
+Todos los t\'erminos de $H$ conmutan con $Z_0 Z_1$, luego $H$ es diagonal por bloques. En el sector $Z_0 Z_1 = -1$ con base $\{\ket{10}, \ket{01}\}$:
+\[
+H_{\mathrm{impar}} = (g_0 - g_3)I + \begin{pmatrix} -2g_1 & 2g_4 \\ 2g_4 & +2g_1 \end{pmatrix} = (g_0 - g_3)I - 2g_1 Z + 2g_4 X.
+\]
+Los autovalores de $-2g_1 Z + 2g_4 X$ son inmediatamente $\pm\sqrt{(-2g_1)^2 + (2g_4)^2} = \pm 2\sqrt{g_1^2 + g_4^2}$, coincidiendo al instante con $E_{\min} = E_{\mathrm{FCI}}$ sin siquiera evaluar funciones de onda.
+\end{alternativabox}

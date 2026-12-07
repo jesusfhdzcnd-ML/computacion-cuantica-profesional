@@ -1,0 +1,101 @@
+\chapter{Algoritmos Fundamentales y Complejidad Cu\'antica}
+
+\begin{resumenbox}
+\textbf{Complejidad, Periodicidad y B\'usqueda Cu\'antica:}
+\begin{itemize}
+    \item \textbf{Jerarqu\'ia de complejidad:} $\mathsf{P} \subseteq \mathsf{BPP} \subseteq \mathsf{BQP} \subseteq \mathsf{PP} \subseteq \mathsf{PSPACE}$. El problema de encontrar el estado fundamental de un Hamiltoniano $k$-local es $\mathsf{QMA}$-completo (incluso una QPU perfecta no lo resuelve en peor caso).
+    \item \textbf{Transformada Cu\'antica de Fourier (QFT):} $\mathrm{QFT}_{2^n}\ket{x} = \frac{1}{\sqrt{2^n}}\sum_{k=0}^{2^n-1} e^{2\pi i x k / 2^n}\ket{k}$, factorizable en producto tensorial con $\mathcal{O}(n^2)$ compuertas.
+    \item \textbf{Estimaci\'on de Fase (QPE):} Para $U\ket{\psi} = e^{2\pi i \phi}\ket{\psi}$ con $t$ qubits de conteo, la distribuci\'on de probabilidad al medir $m \in \{0,\dots,2^t-1\}$ es:
+    \[
+    \Pr(m) = \frac{1}{2^{2t}} \frac{\sin^2(\pi 2^t \delta)}{\sin^2(\pi \delta)}, \qquad \delta = \phi - \frac{m}{2^t}.
+    \]
+    El entero m\'as cercano cumple siempre $\Pr(m^*) \ge \frac{4}{\pi^2} \approx 0.4053$.
+    \item \textbf{Grover:} En un espacio de dimensi\'on $N$ con $M$ marcados ($\sin\theta = \sqrt{M/N}$), cada iteraci\'on $G = (2\ketbra{s}{s}-I)O_f$ rota el vector por $2\theta$ en el subespacio $\operatorname{span}\{\ket{\alpha},\ket{\beta}\}$. Tras $k$ pasos, $P(k) = \sin^2((2k+1)\theta)$, \'optimo en $k^* = \lfloor \frac{\pi}{4\theta}\rfloor \approx \frac{\pi}{4}\sqrt{N/M}$.
+\end{itemize}
+\end{resumenbox}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.86\textwidth]{mod02_grover_oscilacion.png}
+    \caption{Oscilaci\'on de la probabilidad de \'exito en Grover ($n=4$, $N=16$, $M=1$) comparando simulaci\'on en Qiskit Aer frente a la f\'ormula exacta $\sin^2((2k+1)\theta)$. N\'otese el m\'aximo en $k^*=3$ ($96.1\%$) y la sobre-rotaci\'on en $k=6$.}
+    \label{fig:mod02_grover}
+\end{figure}
+
+% -------------------------------------------------------------------------
+\begin{problemabox}{Problema 2.1: Factorizaci\'on de la QFT y Distribuci\'on de QPE No Di\'adica}
+(a) Calcule expl\'icitamente el estado resultante de aplicar $\mathrm{QFT}_8$ al estado base $\ket{5} = \ket{101}$.
+(b) En Estimaci\'on de Fase con $t=3$ qubits de conteo y fase real $\phi = \frac{1}{3}$, calcule exactamente las probabilidades de medir $m=2$ ($\hat{\phi}=2/8=0.25$) y $m=3$ ($\hat{\phi}=3/8=0.375$), y verifique la cota $4/\pi^2$.
+\end{problemabox}
+
+\begin{metodologiabox}
+Para calcular $\mathrm{QFT}_{2^n}\ket{x}$ se puede usar la suma directa de ra\'ices de la unidad o la factorizaci\'on en fracciones binarias $0.x_a x_{a+1}\dots$. En QPE no di\'adica, siempre conviene identificar $\delta = \phi - m/2^t$ y evaluar la suma geom\'etrica finita $\frac{1}{2^t}\sum_{k=0}^{2^t-1} e^{2\pi i k \delta}$.
+\end{metodologiabox}
+
+\begin{solucionbox}[Soluci\'on Detallada (M\'etodo de Suma Geom\'etrica y Fracciones Binarias)]
+\textbf{Parte (a):} Con $n=3$ ($N=8$) y $x = 5 = (101)_2$, usamos la factorizaci\'on producto de la QFT ($\ket{x_0 x_1 x_2} = \ket{101}$):
+\[
+\mathrm{QFT}_8\ket{101} = \frac{1}{2\sqrt{2}} \left(\ket{0} + e^{2\pi i (0.1)}\ket{1}\right) \otimes \left(\ket{0} + e^{2\pi i (0.01)}\ket{1}\right) \otimes \left(\ket{0} + e^{2\pi i (0.101)}\ket{1}\right).
+\]
+Evaluando las fracciones binarias: $0.1_2 = \frac{1}{2}$, $0.01_2 = \frac{1}{4}$, $0.101_2 = \frac{5}{8}$:
+\[
+\mathrm{QFT}_8\ket{5} = \frac{1}{2\sqrt{2}}(\ket{0} - \ket{1}) \otimes (\ket{0} + i\ket{1}) \otimes (\ket{0} + e^{5\pi i/4}\ket{1}).
+\]
+\textbf{Parte (b):} Con $t=3$ ($2^t=8$) y $\phi = 1/3$:
+\begin{itemize}
+    \item Para $m=3$ (el m\'as cercano): $\delta_3 = \frac{1}{3} - \frac{3}{8} = -\frac{1}{24}$. Entonces:
+    \begin{align*}
+    \Pr(3) &= \frac{1}{64} \frac{\sin^2(-\pi\cdot 8 / 24)}{\sin^2(-\pi/24)} = \frac{3/4}{64\sin^2(\pi/24)} \\
+    &\approx \frac{0.75}{64 \times 0.017037} \approx 0.6878 > \frac{4}{\pi^2} \approx 0.4053.
+    \end{align*}
+    \item Para $m=2$: $\delta_2 = \frac{1}{3} - \frac{2}{8} = +\frac{1}{12}$, luego:
+    \[
+    \Pr(2) = \frac{1}{64} \frac{\sin^2(2\pi/3)}{\sin^2(\pi/12)} = \frac{3/4}{64 \times 0.066987} \approx 0.1749.
+    \]
+\end{itemize}
+La probabilidad combinada de caer en los dos enteros adyacentes $\{2, 3\}$ supera el $86\%$.
+\end{solucionbox}
+
+\begin{alternativabox}
+\textbf{M\'etodo Alternativo para (a) — Expansi\'on Directa en la Base de Fourier:}
+Calculando $\frac{1}{\sqrt{8}}\sum_{k=0}^7 \omega^{5k}\ket{k}$ con $\omega = e^{i\pi/4}$:
+\[
+\frac{1}{\sqrt{8}}\big(\ket{0} + \omega^5\ket{1} + \omega^2\ket{2} + \omega^7\ket{3} + \omega^4\ket{4} + \omega\ket{5} + \omega^6\ket{6} + \omega^3\ket{7}\big).
+\]
+Si expandimos el producto tensorial $(\ket{0} - \ket{1})(\ket{0}+i\ket{1})(\ket{0}+\omega^5\ket{1})$, el coeficiente de $\ket{k_2 k_1 k_0}$ coincide t\'ermino a t\'ermino (por ejemplo $\ket{110}_2 = \ket{6}$ tiene signo $(-1)^1 (+i)^1 (\omega^5)^0 = -i = \omega^6$). La forma producto es superior para dise\~nar circuitos porque muestra directamente las rotaciones de 1 qubit; la forma de suma es superior para verificar errores espectrales.
+\end{alternativabox}
+
+% -------------------------------------------------------------------------
+\begin{problemabox}{Problema 2.2: An\'alisis Exacto de Grover mediante Geometr\'ia vs. Autovalores}
+Para una b\'usqueda de Grover con $N=16$ estados y $M=1$ soluci\'on marcada, demuestre la f\'ormula exacta $P(k) = \sin^2((2k+1)\theta)$ por dos m\'etodos independientes, determine $k^*$ y calcule la probabilidad exacta en $k=3$ y $k=6$.
+\end{problemabox}
+
+\begin{metodologiabox}
+Toda iteraci\'on de Grover deja invariante el subespacio bidimensional $\mathcal{V}_2 = \operatorname{span}\{\ket{\alpha}, \ket{\beta}\}$. Podemos estudiar $G|_{\mathcal{V}_2}$: (1) como producto de dos reflexiones reales en $\mathbb{R}^2$, o (2) construyendo su matriz $2\times 2$ y diagonaliz\'andola mediante exponencial de Pauli para elevarla a la potencia $k$.
+\end{metodologiabox}
+
+\begin{solucionbox}[Soluci\'on Detallada (M\'etodo Geom\'etrico de Reflexiones)]
+Sea $\sin\theta = \sqrt{1/16} = \frac{1}{4}$ ($\theta = \arcsin(0.25) \approx 0.25268\text{ rad}$), y $\cos\theta = \frac{\sqrt{15}}{4}$. El estado uniforme es $\ket{s} = \cos\theta\ket{\alpha} + \sin\theta\ket{\beta}$.
+\begin{enumerate}
+    \item $O_f = I - 2\ketbra{\beta}{\beta}$ refleja cualquier vector respecto al eje $\ket{\alpha}$ ($\theta \mapsto -\theta$).
+    \item $D = 2\ketbra{s}{s} - I$ refleja respecto a la recta de $\ket{s}$ (que forma \'angulo $+\theta$ con $\ket{\alpha}$).
+\end{enumerate}
+Si un vector $\ket{v}$ forma \'angulo $\varphi$ con $\ket{\alpha}$, tras $O_f$ forma $-\varphi$, y al reflejarse respecto a $\theta$ pasa a $2\theta - (-\varphi) = \varphi + 2\theta$. As\'i, $G$ rota $+2\theta$ en cada paso. Partiendo de $\ket{s}$ (que ya tiene \'angulo $\theta$), tras $k$ pasos el \'angulo es $(2k+1)\theta$, dando $P(k) = \sin^2((2k+1)\theta)$.
+\begin{itemize}
+    \item \'Optimo: $k^* = \lfloor \frac{\pi}{4\theta} \rfloor = \lfloor 3.108 \rfloor = 3$.
+    \item Para $k=3$: $P(3) = \sin^2(7\arcsin(1/4)) \approx 0.9613$.
+    \item Para $k=6$: $P(6) = \sin^2(13\arcsin(1/4)) \approx 0.0204$ (sobre-rotaci\'on completa).
+\end{itemize}
+\end{solucionbox}
+
+\begin{alternativabox}
+\textbf{M\'etodo Alternativo (Matriz $2\times 2$ en $\mathcal{V}_2$ y Diagonalizaci\'on):}
+En la base ordenada $\{\ket{\alpha}, \ket{\beta}\}$, $O_f = \operatorname{diag}(1, -1)$ y $\ket{s} = \begin{pmatrix} \cos\theta \\ \sin\theta \end{pmatrix}$, por lo que:
+\[
+D = 2\begin{pmatrix} \cos^2\theta & \sin\theta\cos\theta \\ \sin\theta\cos\theta & \sin^2\theta \end{pmatrix} - \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} = \begin{pmatrix} \cos 2\theta & \sin 2\theta \\ \sin 2\theta & -\cos 2\theta \end{pmatrix}.
+\]
+Multiplicando $G|_{\mathcal{V}_2} = D O_f$:
+\[
+G|_{\mathcal{V}_2} = \begin{pmatrix} \cos 2\theta & -\sin 2\theta \\ \sin 2\theta & \cos 2\theta \end{pmatrix} = \exp(-i 2\theta\, Y).
+\]
+Los autovectores son $\ket{\pm i} = \frac{1}{\sqrt{2}}(\ket{\alpha} \pm i\ket{\beta})$ con autovalores $e^{\mp i 2\theta}$, por lo que $G^k|_{\mathcal{V}_2} = \exp(-i 2k\theta\, Y)$ de forma inmediata. Aplicando a $\ket{s} = \exp(-i\theta Y)\ket{\alpha}$ obtenemos $G^k\ket{s} = \exp(-i(2k+1)\theta Y)\ket{\alpha}$, reproduciendo exactamente $\cos((2k+1)\theta)\ket{\alpha} + \sin((2k+1)\theta)\ket{\beta}$.
+\end{alternativabox}

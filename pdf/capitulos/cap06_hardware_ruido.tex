@@ -1,0 +1,136 @@
+\chapter{Hardware Cu\'antico, Control de Pulsos, Sistemas Abiertos y Mitigaci\'on}
+
+\begin{resumenbox}
+\textbf{Din\'amica Abierta, Control y Mitigaci\'on:}
+\begin{itemize}
+    \item \textbf{Ecuaci\'on Maestra de Lindblad (GKSL):}
+    \[
+    \frac{d\rho}{dt} = -i[H(t), \rho] + \sum_k \gamma_k\left(L_k\rho L_k^\dagger - \frac{1}{2}\{L_k^\dagger L_k, \rho\}\right).
+    \]
+    \item \textbf{Transmon (cQED) en marco rotante (RWA):}
+    \[
+    H_{\mathrm{rot}}(t) = \frac{\alpha}{2} a^\dagger a^\dagger a a + \frac{\Omega_I(t)}{2}(a+a^\dagger) + \frac{\Omega_Q(t)}{2}i(a^\dagger-a), \qquad \alpha/2\pi \approx -250\text{ MHz}.
+    \]
+    \item \textbf{Pulsos DRAG:} $\Omega_Q(t) = -\frac{\beta}{\alpha}\dot{\Omega}_I(t)$ suprime fugas al nivel $\ket{2}$; la compensaci\'on $\Delta_{\mathrm{AC}}(t) = -\frac{\Omega_I(t)^2}{2\alpha}\ketbra{1}{1}$ corrige el desplazamiento de fase AC-Stark.
+    \item \textbf{Mitigaci\'on de Errores (QEM):} Reduce el sesgo en $\langle O\rangle$ a costa de aumentar la varianza de muestreo. Zero-Noise Extrapolation (ZNE) escala el ruido $\lambda \in \{1, 3, 5, \dots\}$ por folding unitario y extrapola a $\lambda \to 0$.
+\end{itemize}
+\end{resumenbox}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.90\textwidth]{mod06_transmon_drag_y_ramsey.png}
+    \caption{Simulaci\'on de Lindblad de un qutrit Transmon: supresi\'on de fuga a $\ket{2}$ en $6.8\times$ mediante DRAG ($t_g = 10\text{ ns}$, $P(\ket{1})=0.9978$) e interferometr\'ia de Ramsey $T_2$.}
+    \label{fig:mod06_drag}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.80\textwidth]{mod06_zne_mitigacion.png}
+    \caption{Mitigaci\'on de errores sobre Qiskit Aer: combinaci\'on de inversi\'on de lectura (REM) y ZNE Richardson ($\lambda\in\{1,3,5\}$), reduciendo el sesgo de $0.4103$ a $0.0599$.}
+    \label{fig:mod06_zne}
+\end{figure}
+
+% -------------------------------------------------------------------------
+\begin{problemabox}{Problema 6.1: Soluci\'on Exacta de Lindblad ($T_1$ y $T_\phi$) por Tres V\'ias}
+Considere un qubit con $H = \frac{\omega_0}{2}Z$ sujeto a relajaci\'on energ\'etica $L_1 = \ketbra{0}{1}$ (tasa $\gamma_1 = 1/T_1$) y dephasing puro $L_\phi = \frac{1}{\sqrt{2}}Z$ (tasa $\gamma_\phi = 1/T_\phi$). Resuelva la din\'amica exacta $\rho(t)$ y demuestre $\frac{1}{T_2} = \frac{1}{2T_1} + \frac{1}{T_\phi}$ mediante:
+(a) ecuaciones diferenciales para las componentes $\rho_{ij}(t)$;
+(b) ecuaciones de Bloch para $(x, y, z)$; y
+(c) espectro del superoperador de Liouville $\hat{\mathcal{L}}$ ($4\times 4$).
+\end{problemabox}
+
+\begin{metodologiabox}
+Este problema es la piedra angular de los sistemas abiertos. Resolverlo por tres formalismos equivalentes entrena la intuici\'on f\'isica (Bloch), el c\'alculo directo de elementos de matriz ($\rho_{ij}$) y la herramienta algebraica usada por simuladores num\'ericos (superoperadores de Liouville).
+\end{metodologiabox}
+
+\begin{solucionbox}[Soluci\'on Detallada (V\'ia 1: Componentes $\rho_{ij}$)]
+Evaluamos cada t\'ermino de $\dot{\rho} = -i[H, \rho] + \mathcal{D}_1(\rho) + \mathcal{D}_\phi(\rho)$:
+\begin{enumerate}
+    \item \emph{Hamiltoniano:} $[Z, \rho] = \begin{pmatrix} 0 & 2\rho_{01} \\ -2\rho_{10} & 0 \end{pmatrix}$, luego $-i[H,\rho]_{01} = -i\omega_0 \rho_{01}$ y $-i[H,\rho]_{00} = 0$.
+    \item \emph{Relajaci\'on $L_1 = \ketbra{0}{1}$:} $L_1^\dagger L_1 = \ketbra{1}{1}$, luego:
+    \[
+    \mathcal{D}_1(\rho) = \gamma_1\left(\rho_{11}\ketbra{0}{0} - \frac{1}{2}\{\ketbra{1}{1},\rho\}\right) = \gamma_1 \begin{pmatrix} +\rho_{11} & -\frac{1}{2}\rho_{01} \\ -\frac{1}{2}\rho_{10} & -\rho_{11} \end{pmatrix}.
+    \]
+    \item \emph{Dephasing $L_\phi = Z/\sqrt{2}$:} $L_\phi^\dagger L_\phi = \frac{1}{2}I$, luego:
+    \[
+    \mathcal{D}_\phi(\rho) = \frac{\gamma_\phi}{2}(Z\rho Z - \rho) = \gamma_\phi \begin{pmatrix} 0 & -\rho_{01} \\ -\rho_{10} & 0 \end{pmatrix}.
+    \]
+\end{enumerate}
+Por lo tanto, obtenemos ecuaciones desacopladas:
+\[
+\dot{\rho}_{11} = -\gamma_1 \rho_{11} \implies \rho_{11}(t) = \rho_{11}(0)e^{-t/T_1}, \qquad \rho_{00}(t) = 1 - \rho_{11}(t),
+\]
+\[
+\dot{\rho}_{01} = \left(-i\omega_0 - \frac{\gamma_1}{2} - \gamma_\phi\right)\rho_{01} \implies \rho_{01}(t) = \rho_{01}(0)e^{-i\omega_0 t}\, e^{-t/T_2},
+\]
+donde identificamos inmediatamente $\frac{1}{T_2} = \frac{\gamma_1}{2} + \gamma_\phi = \frac{1}{2T_1} + \frac{1}{T_\phi}$.
+\end{solucionbox}
+
+\begin{alternativabox}
+\textbf{V\'ia 2 — Ecuaciones de Bloch:}
+Usando $x = 2\operatorname{Re}\rho_{01}$, $y = -2\operatorname{Im}\rho_{01}$ y $z = \rho_{00} - \rho_{11} = 1 - 2\rho_{11}$:
+\[
+\dot{x} = -\omega_0 y - \frac{x}{T_2}, \qquad \dot{y} = \omega_0 x - \frac{y}{T_2}, \qquad \dot{z} = -\frac{z - 1}{T_1}.
+\]
+La soluci\'on transversal es una espiral amortiguada a tasa $1/T_2$ y la longitudinal relaja hacia el polo norte $z_{\mathrm{eq}} = +1$ a tasa $1/T_1$.
+
+\textbf{V\'ia 3 — Superoperador de Liouville $4\times 4$:}
+Vectorizando $\rho$ en la base ordenada $(\rho_{00}, \rho_{11}, \rho_{01}, \rho_{10})^T$, el generador $\hat{\mathcal{L}}$ es diagonal por bloques:
+\[
+\hat{\mathcal{L}} = \begin{pmatrix}
+0 & \gamma_1 & 0 & 0 \\
+0 & -\gamma_1 & 0 & 0 \\
+0 & 0 & -i\omega_0 - \frac{\gamma_1}{2} - \gamma_\phi & 0 \\
+0 & 0 & 0 & +i\omega_0 - \frac{\gamma_1}{2} - \gamma_\phi
+\end{pmatrix}.
+\]
+Los autovalores de $\hat{\mathcal{L}}$ revelan toda la f\'isica: $\lambda_0 = 0$ (estado estacionario \'unico $\ketbra{0}{0}$), $\lambda_1 = -1/T_1$ (relajaci\'on poblacional) y $\lambda_{2,3} = \pm i\omega_0 - 1/T_2$ (precesi\'on y decoherencia).
+\end{alternativabox}
+
+% -------------------------------------------------------------------------
+\begin{problemabox}{Problema 6.2: Supresi\'on de Fuga DRAG y Extrapolaci\'on de Richardson en ZNE}
+(a) En el marco rotante de un qutrit Transmon ($\ket{0}, \ket{1}, \ket{2}$) con acoplamiento $|1\rangle \leftrightarrow |2\rangle$ de amplitud $\frac{\sqrt{2}}{2}(\Omega_I(t) - i\Omega_Q(t))$ y detuning $\alpha$, demuestre por teor\'ia de perturbaciones de primer orden que una envolvente suave ($\Omega_I(0)=\Omega_I(t_g)=0$) con $\Omega_Q(t) = -\frac{1}{\alpha}\dot{\Omega}_I(t)$ anula la amplitud de fuga a $\ket{2}$.
+(b) Para Zero-Noise Extrapolation con factores $\lambda \in \{1, 3, 5\}$, derive los pesos exactos $w_1, w_2, w_3$ de la extrapolaci\'on cuadr\'atica de Richardson $E(0) = \sum_j w_j E(\lambda_j)$ y calcule el factor de amplificaci\'on de varianza $\sum_j w_j^2$.
+\end{problemabox}
+
+\begin{metodologiabox}
+Para (a) basta integrar por partes la integral de transici\'on perturbativa de primer orden (o aplicar la transformaci\'on adiab\'atica de Schrieffer-Wolff dependiente del tiempo). Para (b) existen dos m\'etodos: resolver el sistema lineal de Vandermonde o escribir directamente los polinomios interpoladores de Lagrange evaluados en $\lambda = 0$.
+\end{metodologiabox}
+
+\begin{solucionbox}[Soluci\'on Detallada (Perturbaci\'on + Vandermonde)]
+\textbf{(a) Cancelaci\'on DRAG:} En primer orden de teor\'ia de perturbaciones dependiente del tiempo (en el marco donde $\alpha\ketbra{2}{2}$ se absorbe en fase $e^{i\alpha t}$), la amplitud de transici\'on hacia $\ket{2}$ es proporcional a:
+\[
+c_2(t_g) \propto \int_0^{t_g} e^{i\alpha t}\left(\Omega_I(t) - i\Omega_Q(t)\right)\,dt.
+\]
+Sustituyendo $\Omega_Q(t) = -\frac{1}{\alpha}\dot{\Omega}_I(t)$:
+\[
+\int_0^{t_g} e^{i\alpha t}\left(\Omega_I(t) + \frac{i}{\alpha}\dot{\Omega}_I(t)\right)dt.
+\]
+Integramos por partes el segundo t\'ermino ($u = \frac{i}{\alpha}e^{i\alpha t}$, $dv = \dot{\Omega}_I\,dt$):
+\[
+\left[\frac{i}{\alpha}e^{i\alpha t}\Omega_I(t)\right]_0^{t_g} - \int_0^{t_g} \frac{i}{\alpha}(i\alpha)e^{i\alpha t}\Omega_I(t)\,dt = 0 - \int_0^{t_g} e^{i\alpha t}\Omega_I(t)\,dt,
+\]
+donde el t\'ermino de borde se anula porque $\Omega_I(0)=\Omega_I(t_g)=0$. Sumando con el primer t\'ermino, la integral resulta id\'enticamente $c_2(t_g) = 0$ a primer orden.
+
+\textbf{(b) Pesos de Richardson (Sistema de Vandermonde):} Buscamos $E_{\mathrm{ZNE}}(0) = w_1 E(1) + w_2 E(3) + w_3 E(5)$ exacto para todo polinomio cuadr\'atico $E(\lambda) = a_0 + a_1 \lambda + a_2 \lambda^2$. Esto exige:
+\[
+\begin{pmatrix} 1 & 1 & 1 \\ 1 & 3 & 5 \\ 1 & 9 & 25 \end{pmatrix}
+\begin{pmatrix} w_1 \\ w_2 \\ w_3 \end{pmatrix}
+= \begin{pmatrix} 1 \\ 0 \\ 0 \end{pmatrix}.
+\]
+De las filas 2 y 3 restando múltiplos de la fila 1: $2w_2 + 4w_3 = -1$ y $8w_2 + 24w_3 = -1$. Restando $4\times$(primera) a la segunda: $8w_3 = 3 \implies w_3 = \frac{3}{8}$. Luego $2w_2 = -1 - \frac{12}{8} = -\frac{20}{8} \implies w_2 = -\frac{5}{4}$, y $w_1 = 1 + \frac{5}{4} - \frac{3}{8} = \frac{15}{8}$.
+El factor de amplificaci\'on de varianza (para varianzas iguales $\sigma^2$ en cada $\lambda_j$) es:
+\[
+\Lambda_{\mathrm{var}} = w_1^2 + w_2^2 + w_3^2 = \frac{225 + 100 + 9}{64} = \frac{334}{64} \approx 5.22.
+\]
+\end{solucionbox}
+
+\begin{alternativabox}
+\textbf{M\'etodo Alternativo para (a) — Transformaci\'on Adiab\'atica (Schrieffer-Wolff):}
+Aplicando una unitaria dependiente del tiempo $V(t) = \exp\!\big(i\frac{\Omega_I(t)}{\sqrt{2}\alpha}(a_{12} + a_{12}^\dagger)\big)$ al Hamiltoniano del transmon, el t\'ermino transformado $H_{\mathrm{eff}} = VHV^\dagger + i\dot{V}V^\dagger$ cancela el acoplamiento lineal $|1\rangle\leftrightarrow|2\rangle$ precisamente cuando se compensa la derivada $i\dot{V}V^\dagger \propto \frac{\dot{\Omega}_I}{\alpha}i(a^\dagger - a)$, revelando simult\'aneamente el t\'ermino diagonal cuadr\'atico de AC-Stark $\propto \Omega_I^2 / \alpha$.
+
+\textbf{M\'etodo Alternativo para (b) — Polinomios de Lagrange en $\lambda=0$:}
+Para nodos cualesquiera $\{\lambda_1,\lambda_2,\lambda_3\}$, cada peso de Richardson es directamente $w_j = \prod_{m\neq j}\frac{-\lambda_m}{\lambda_j - \lambda_m}$:
+\[
+w_1 = \frac{(-3)(-5)}{(1-3)(1-5)} = \frac{15}{8}, \qquad w_2 = \frac{(-1)(-5)}{(3-1)(3-5)} = -\frac{5}{4}, \qquad w_3 = \frac{(-1)(-3)}{(5-1)(5-3)} = \frac{3}{8}.
+\]
+\end{alternativabox}

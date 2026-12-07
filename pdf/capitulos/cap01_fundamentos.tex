@@ -1,0 +1,170 @@
+\chapter{Fundamentos de Informaci\'on Cu\'antica y Formalismo Operacional}
+
+\begin{resumenbox}
+\textbf{De la Mec\'anica Cu\'antica a la Informaci\'on Cu\'antica:}
+\begin{itemize}
+    \item \textbf{Espacios multipartitos y traza parcial:} Dado un estado puro o mixto $\rho_{AB}$ en $\mathcal{H}_A \otimes \mathcal{H}_B$, el estado reducido accesible en $A$ es $\rho_A = \Tr_B(\rho_{AB})$. Preserva todos los observables locales: $\Tr(O_A \rho_A) = \Tr((O_A \otimes \id_B)\rho_{AB})$.
+    \item \textbf{Descomposici\'on de Schmidt:} Todo estado puro bipartito admite $\ket{\psi}_{AB} = \sum_{i=1}^r \sqrt{\lambda_i}\ket{u_i}_A\ket{v_i}_B$, donde $\{\sqrt{\lambda_i}\}$ son los valores singulares de la matriz de amplitudes $\Psi_{ij}$.
+    \item \textbf{Entrop\'ia de von Neumann:} $S(\rho) = -\Tr(\rho\log_2\rho) = -\sum_i \lambda_i\log_2\lambda_i$ (en bits).
+    \item \textbf{Canales cu\'anticos (CPTP):} Toda evoluci\'on f\'isica v\'alida admite tres descripciones equivalentes:
+    \begin{enumerate}
+        \item \emph{Kraus:} $\mathcal{E}(\rho) = \sum_k K_k \rho K_k^\dagger$, con $\sum_k K_k^\dagger K_k = \id_A$.
+        \item \emph{Matriz de Choi:} $J(\mathcal{E}) = (\mathcal{I}_R \otimes \mathcal{E})(\ketbra{\Omega}{\Omega}) \succeq 0$ y $\Tr_B(J) = \id_R$, donde $\ket{\Omega} = \sum_i \ket{i}_R\ket{i}_A$.
+        \item \emph{Stinespring:} $\mathcal{E}(\rho) = \Tr_E\!\left(U_{AE}(\rho \otimes \ketbra{0}{0}_E)U_{AE}^\dagger\right)$.
+    \end{enumerate}
+    \item \textbf{M\'etricas:} Distancia de traza $D(\rho,\sigma) = \frac{1}{2}\norm{\rho-\sigma}_1$ y fidelidad de Uhlmann $F(\rho,\sigma) = \left(\Tr\sqrt{\sqrt{\rho}\sigma\sqrt{\rho}}\right)^2$, ligadas por Fuchs--van de Graaf: $1-\sqrt{F} \le D \le \sqrt{1-F}$.
+\end{itemize}
+\end{resumenbox}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.86\textwidth]{mod01_canales_coherencia.png}
+    \caption{Din\'amica combinada de relajaci\'on $T_1 = 40\,\mu\mathrm{s}$ y dephasing puro $T_\phi = 60\,\mu\mathrm{s}$ ($T_2 = 34.29\,\mu\mathrm{s}$) sobre el estado $\ket{+}$, verificando fidelidad y distancia de traza.}
+    \label{fig:mod01_canales}
+\end{figure}
+
+% -------------------------------------------------------------------------
+\begin{problemabox}{Problema 1.1: Descomposici\'on de Schmidt, Rango y Entrop\'ia de Entrelazamiento}
+Considere el estado bipartito de dos qubits en la base computacional $\{\ket{00},\ket{01},\ket{10},\ket{11}\}$:
+\[
+\ket{\psi}_{AB} = \frac{1}{\sqrt{6}}\ket{00} + \frac{1}{\sqrt{3}}\ket{01} + \frac{1}{\sqrt{6}}\ket{10} + \frac{1}{\sqrt{3}}\ket{11}.
+\]
+Determine: (a) su rango de Schmidt y si est\'a entrelazado; (b) repita el an\'alisis para $\ket{\phi}_{AB} = \frac{1}{2}\ket{00} + \frac{1}{2}\ket{01} + \frac{1}{2}\ket{10} - \frac{1}{2}\ket{11}$, calculando expl\'icitamente la entrop\'ia de entrelazamiento $S(\rho_A)$.
+\end{problemabox}
+
+\begin{metodologiabox}
+Para evaluar el entrelazamiento de un estado puro $\ket{\psi}_{AB}$ disponemos de dos v\'ias complementarias: (1) calcular $\rho_A = \Tr_B(\ketbra{\psi}{\psi})$ y diagonalizarla (la pureza $\Tr(\rho_A^2)=1 \iff$ separable); o (2) reescribir los coeficientes $\psi_{ij}$ como matriz $\Psi \in \mathbb{C}^{d_A \times d_B}$ y realizar su SVD ($\Psi = U\Sigma V^\dagger$), donde el n\'umero de valores singulares no nulos es el rango de Schmidt $r$.
+\end{metodologiabox}
+
+\begin{solucionbox}[Soluci\'on Detallada (M\'etodo Est\'andar: Traza Parcial $\rho_A$)]
+\textbf{Parte (a) para $\ket{\psi}_{AB}$:} Escribimos $\ket{\psi}_{AB}$ agrupando por el primer qubit ($A$):
+\[
+\ket{\psi}_{AB} = \ket{0}_A \otimes \left(\frac{1}{\sqrt{6}}\ket{0}_B + \frac{1}{\sqrt{3}}\ket{1}_B\right) + \ket{1}_A \otimes \left(\frac{1}{\sqrt{6}}\ket{0}_B + \frac{1}{\sqrt{3}}\ket{1}_B\right).
+\]
+Observamos que ambos par\'entesis coinciden exactamente, luego el estado factoriza directamente:
+\[
+\ket{\psi}_{AB} = \left(\frac{\ket{0}+\ket{1}}{\sqrt{2}}\right)_A \otimes \left(\frac{1}{\sqrt{3}}\ket{0} + \sqrt{\frac{2}{3}}\ket{1}\right)_B.
+\]
+Por tanto, su rango de Schmidt es $r = 1$, no est\'a entrelazado ($\rho_A$ es puro) y $S(\rho_A) = 0$.
+
+\textbf{Parte (b) para $\ket{\phi}_{AB}$:} Calculamos $\rho_A = \Tr_B(\ketbra{\phi}{\phi}) = \sum_{b=0}^1 (I_A\otimes\bra{b})\ketbra{\phi}{\phi}(I_A\otimes\ket{b})$:
+\begin{align*}
+(I\otimes\bra{0})\ket{\phi} &= \frac{1}{2}\ket{0} + \frac{1}{2}\ket{1} = \frac{1}{\sqrt{2}}\ket{+}, \\
+(I\otimes\bra{1})\ket{\phi} &= \frac{1}{2}\ket{0} - \frac{1}{2}\ket{1} = \frac{1}{\sqrt{2}}\ket{-}.
+\end{align*}
+Sumando los proyectores sobre $A$:
+\[
+\rho_A = \frac{1}{2}\ketbra{+}{+} + \frac{1}{2}\ketbra{-}{-} = \frac{1}{2}\id_A.
+\]
+Sus autovalores son $\lambda_1 = \lambda_2 = \frac{1}{2}$. El rango de Schmidt es $r = 2$ (entrelazamiento maximal) y la entrop\'ia de von Neumann es:
+\[
+S(\rho_A) = -\frac{1}{2}\log_2\frac{1}{2} - \frac{1}{2}\log_2\frac{1}{2} = 1\text{ bit}.
+\]
+\end{solucionbox}
+
+\begin{alternativabox}
+\textbf{M\'etodo Alternativo (Remodelado Matricial y SVD):}
+Colocamos las amplitudes en matrices $2 \times 2$ con $\Psi_{ij} = \braket{ij}{\psi}$:
+\[
+\Psi_\psi = \begin{pmatrix} 1/\sqrt{6} & 1/\sqrt{3} \\ 1/\sqrt{6} & 1/\sqrt{3} \end{pmatrix}, \qquad
+\Psi_\phi = \frac{1}{2}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}.
+\]
+\begin{itemize}
+    \item En $\Psi_\psi$, la segunda fila es igual a la primera: $\operatorname{rank}(\Psi_\psi) = 1$, logo $r=1$ sin necesidad de calcular $\rho_A$.
+    \item En $\Psi_\phi$, observamos que $\Psi_\phi = \frac{1}{\sqrt{2}}H$ donde $H$ es la compuerta de Hadamard unitaria ($H^\dagger H = I$). Por unicidad de la SVD, $\Psi_\phi = H \cdot \left(\frac{1}{\sqrt{2}} I_2\right) \cdot I_2$, por lo que sus valores singulares son $\sigma_1 = \sigma_2 = \frac{1}{\sqrt{2}}$. Los coeficientes de Schmidt son $\lambda_i = \sigma_i^2 = \frac{1}{2}$, recuperando inmediatamente $S(\rho_A) = 1\text{ bit}$ y las bases de Schmidt $\{\ket{0},\ket{1}\}$ y $\{\ket{+},\ket{-}\}$.
+\end{itemize}
+\end{alternativabox}
+
+% -------------------------------------------------------------------------
+\begin{problemabox}{Problema 1.2: Canal de Amplitude Damping por Tres Representaciones}
+Sea el canal de relajaci\'on energ\'etica $\mathcal{E}_\gamma$ (\emph{Amplitude Damping}) con probabilidad $\gamma \in [0, 1]$, definido por los operadores de Kraus $K_0 = \begin{pmatrix} 1 & 0 \\ 0 & \sqrt{1-\gamma} \end{pmatrix}$ y $K_1 = \begin{pmatrix} 0 & \sqrt{\gamma} \\ 0 & 0 \end{pmatrix}$.
+(a) Calcule la imagen $\mathcal{E}_\gamma(\rho)$ para una matriz de densidad arbitraria $\rho$ y halle su representaci\'on af\'in en el vector de Bloch $\vec{r}' = M\vec{r} + \vec{c}$.
+(b) Construya su matriz de Choi $J(\mathcal{E}_\gamma)$ y demuestre que es CPTP.
+(c) Encuentre una dilataci\'on unitaria de Stinespring $U_{AE}$ en dos qubits.
+\end{problemabox}
+
+\begin{metodologiabox}
+En sistemas abiertos de 1 qubit conviene dominar la conversi\'on entre: (1) suma de Kraus directa, (2) mapa af\'in en la esfera de Bloch $\rho = \frac{1}{2}(\id + \vec{r}\cdot\vec{\sigma})$ usando $\Tr(\sigma_i \mathcal{E}(\sigma_j))$, (3) matriz de Choi para verificar positividad completa ($J \succeq 0$), y (4) circuito de Stinespring con ancilla en $\ket{0}_E$ para implementaci\'on f\'isica.
+\end{metodologiabox}
+
+\begin{solucionbox}[Soluci\'on Detallada (Kraus y Transformaci\'on Af\'in de Bloch)]
+\textbf{(a) Acci\'on sobre $\rho = \begin{pmatrix} \rho_{00} & \rho_{01} \\ \rho_{10} & \rho_{11} \end{pmatrix}$:}
+\begin{align*}
+K_0 \rho K_0^\dagger &= \begin{pmatrix} \rho_{00} & \sqrt{1-\gamma}\,\rho_{01} \\ \sqrt{1-\gamma}\,\rho_{10} & (1-\gamma)\rho_{11} \end{pmatrix}, \qquad
+K_1 \rho K_1^\dagger = \begin{pmatrix} \gamma\rho_{11} & 0 \\ 0 & 0 \end{pmatrix}.
+\end{align*}
+Sumando ambos t\'erminos:
+\[
+\mathcal{E}_\gamma(\rho) = \begin{pmatrix} \rho_{00} + \gamma\rho_{11} & \sqrt{1-\gamma}\,\rho_{01} \\ \sqrt{1-\gamma}\,\rho_{10} & (1-\gamma)\rho_{11} \end{pmatrix}.
+\]
+Sustituyendo $\rho_{00} = \frac{1+z}{2}$, $\rho_{11} = \frac{1-z}{2}$, $\rho_{01} = \frac{x-iy}{2}$ obtenemos el nuevo vector de Bloch $\vec{r}' = (x', y', z')$:
+\[
+x' = \sqrt{1-\gamma}\,x, \qquad y' = \sqrt{1-\gamma}\,y, \qquad z' = \gamma + (1-\gamma)z.
+\]
+En forma matricial $\vec{r}' = \operatorname{diag}(\sqrt{1-\gamma}, \sqrt{1-\gamma}, 1-\gamma)\vec{r} + (0, 0, \gamma)^T$: contrae la esfera de Bloch hacia el polo norte $\ket{0}$ ($z=+1$).
+\end{solucionbox}
+
+\begin{alternativabox}
+\textbf{V\'ia 2 — Isomorfismo de Choi-Jamio{\l}kowski:}
+Aplicando $(\mathcal{I}_R \otimes \mathcal{E}_\gamma)$ a $\ketbra{\Omega}{\Omega} = \sum_{i,j=0}^1 \ketbra{i}{j} \otimes \ketbra{i}{j}$:
+\[
+J(\mathcal{E}_\gamma) = \begin{pmatrix}
+\mathcal{E}_\gamma(\ketbra{0}{0}) & \mathcal{E}_\gamma(\ketbra{0}{1}) \\
+\mathcal{E}_\gamma(\ketbra{1}{0}) & \mathcal{E}_\gamma(\ketbra{1}{1})
+\end{pmatrix}
+= \begin{pmatrix}
+1 & 0 & 0 & \sqrt{1-\gamma} \\
+0 & 0 & 0 & 0 \\
+0 & 0 & \gamma & 0 \\
+\sqrt{1-\gamma} & 0 & 0 & 1-\gamma
+\end{pmatrix}.
+\]
+Sus bloques diagonales suman $\Tr_B(J) = \begin{pmatrix} 1+0 & 0 \\ 0 & \gamma + (1-\gamma) \end{pmatrix} = \id_R$ (TP), y sus autovalores son $\{0, \gamma, 2-\gamma, 0\} \ge 0$ para todo $\gamma \in [0, 1]$ (CP).
+
+\textbf{V\'ia 3 — Dilataci\'on de Stinespring (Circuito de 2 qubits):}
+Buscamos $U_{AE}$ tal que $(\id_A \otimes \bra{0}_E)U_{AE}(\id_A \otimes \ket{0}_E) = K_0$ y $(\id_A \otimes \bra{1}_E)U_{AE}(\id_A \otimes \ket{0}_E) = K_1$. Esto se logra exactamente con una rotaci\'on controlada seguida de un $\mathrm{CNOT}$ inverso:
+\[
+U_{AE} = \mathrm{CNOT}_{E\to A}\,\left(\mathrm{CR}_y(\theta)_{A\to E}\right), \qquad \cos(\theta/2) = \sqrt{1-\gamma},\quad \sin(\theta/2) = \sqrt{\gamma}.
+\]
+En efecto: $\ket{0}_A\ket{0}_E \mapsto \ket{0}_A\ket{0}_E$, mientras que $\ket{1}_A\ket{0}_E \xrightarrow{\mathrm{CR}_y} \sqrt{1-\gamma}\ket{1}_A\ket{0}_E + \sqrt{\gamma}\ket{1}_A\ket{1}_E \xrightarrow{\mathrm{CNOT}_{E\to A}} \sqrt{1-\gamma}\ket{1}_A\ket{0}_E + \sqrt{\gamma}\ket{0}_A\ket{1}_E$.
+\end{alternativabox}
+
+% -------------------------------------------------------------------------
+\begin{problemabox}{Problema 1.3: Teleportaci\'on Cu\'antica y Prohibici\'on de Se\~nalizaci\'on Superlum\'inica}
+Alice posee un estado desconocido $\ket{\psi}_0 = \alpha\ket{0} + \beta\ket{1}$ y comparte con Bob el par de Bell $\ket{\Phi^+}_{12} = \frac{1}{\sqrt{2}}(\ket{00}+\ket{11})$. Alice aplica $\mathrm{CNOT}_{0\to 1}$ seguido de $H_0$ y mide los qubits $(0, 1)$.
+(a) Demuestre algebraicamente que Bob recupera $\ket{\psi}$ exactamente tras la correcci\'on $Z^{m_0} X^{m_1}$.
+(b) Demuestre que antes de recibir los 2 bits cl\'asicos $(m_0, m_1)$, el estado reducido de Bob es independiente de $(\alpha, \beta)$.
+\end{problemabox}
+
+\begin{metodologiabox}
+Para demostrar teleportaci\'on hay dos estrategias: (1) expandir directamente el estado de 3 qubits en la base computacional tras $\mathrm{CNOT}_{0\to 1}$ y $H_0$; o (2) reescribir el estado inicial usando la identidad de descomposici\'on de Bell sin necesidad de escribir los compuertas expl\'icitamente, y luego usar el operador de densidad mixto promedio para demostrar no-se\~nalizaci\'on.
+\end{metodologiabox}
+
+\begin{solucionbox}[Soluci\'on Detallada (Expansi\'on Expl\'icita del Circuito)]
+Partimos de $\ket{\Psi_{\mathrm{ini}}} = \frac{1}{\sqrt{2}}(\alpha\ket{0}+\beta\ket{1})_0(\ket{00}+\ket{11})_{12}$.
+\begin{enumerate}
+    \item Aplicamos $\mathrm{CNOT}_{0\to 1}$:
+    \[
+    \ket{\Psi_1} = \frac{1}{\sqrt{2}}\Big[\alpha\ket{0}(\ket{00}+\ket{11}) + \beta\ket{1}(\ket{10}+\ket{01})\Big].
+    \]
+    \item Aplicamos $H_0$ ($\ket{0}\mapsto\frac{\ket{0}+\ket{1}}{\sqrt{2}}$, $\ket{1}\mapsto\frac{\ket{0}-\ket{1}}{\sqrt{2}}$) y reagrupamos seg\'un los qubits $(0,1)$:
+    \begin{align*}
+    \ket{\Psi_2} &= \frac{1}{2}\Big[ \ket{00}_{01}(\alpha\ket{0}+\beta\ket{1})_2 + \ket{01}_{01}(\alpha\ket{1}+\beta\ket{0})_2 \\
+    &\qquad + \ket{10}_{01}(\alpha\ket{0}-\beta\ket{1})_2 + \ket{11}_{01}(\alpha\ket{1}-\beta\ket{0})_2 \Big].
+    \end{align*}
+\end{enumerate}
+Cada rama ocurre con probabilidad $\frac{1}{4}$ y deja en el qubit 2 de Bob el estado $X^{m_1} Z^{m_0}\ket{\psi}$, por lo que aplicar $Z^{m_0} X^{m_1}$ recupera exactamente $\ket{\psi}$.
+\end{solucionbox}
+
+\begin{alternativabox}
+\textbf{M\'etodo Alternativo (Matriz de Densidad Promedio y Descomposici\'on de Bell):}
+Si Bob no recibe los bits cl\'asicos $(m_0, m_1)$, su estado f\'isico es la mezcla estadística de las 4 ramas (equivalentemente $\Tr_{01}(\ketbra{\Psi_2}{\Psi_2})$):
+\[
+\rho_2^{\mathrm{Bob}} = \frac{1}{4}\sum_{m_0, m_1 \in \{0,1\}} (X^{m_1} Z^{m_0})\ketbra{\psi}{\psi}(Z^{m_0} X^{m_1}) = \frac{1}{4}\left(\rho + X\rho X + Z\rho Z + Y\rho Y\right).
+\]
+Usando la identidad del canal completamente depolarizante para $d=2$:
+\[
+\frac{1}{4}(\rho + X\rho X + Y\rho Y + Z\rho Z) = \frac{\Tr(\rho)}{2}\id_2 = \frac{1}{2}\id_2.
+\]
+El estado de Bob es $\frac{1}{2}\id_2$ independientemente de $(\alpha, \beta)$: se verifica de forma inmediata la imposibilidad de comunicaci\'on superlum\'inica.
+\end{alternativabox}

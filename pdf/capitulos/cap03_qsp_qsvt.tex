@@ -1,0 +1,112 @@
+\chapter{Algoritmos Modernos: LCU, Block-Encoding, QSP y QSVT}
+
+\begin{resumenbox}
+\textbf{La Gran Unificaci\'on Moderna:}
+\begin{itemize}
+    \item \textbf{Block-Encoding:} Una unitaria $U_A$ de $(n+a)$ qubits es un $(\alpha, a, 0)$-block-encoding de $A$ si $(\bra{0}^{\otimes a}\otimes I_n)U_A(\ket{0}^{\otimes a}\otimes I_n) = A/\alpha$.
+    \item \textbf{LCU (Linear Combination of Unitaries):} Para $H = \sum_{l=0}^{L-1} c_l U_l$ ($c_l > 0, \alpha = \sum c_l$), definimos $\mathrm{PREP}\ket{0} = \sum_l \sqrt{c_l/\alpha}\ket{l}$ y $\mathrm{SEL} = \sum_l \ketbra{l}{l}\otimes U_l$. Entonces $\mathrm{PREP}^\dagger\,\mathrm{SEL}\,\mathrm{PREP}$ block-codifica a $H/\alpha$.
+    \item \textbf{QSP en $SU(2)$:} Con el operador de se\~nal $W(x) = \begin{pmatrix} x & i\sqrt{1-x^2} \\ i\sqrt{1-x^2} & x \end{pmatrix}$ y fases $\vec{\phi}$,
+    \[
+    U_{\vec{\phi}}(x) = e^{i\phi_0 Z}\prod_{k=1}^d \big(W(x)e^{i\phi_k Z}\big) = \begin{pmatrix} P(x) & iQ(x)\sqrt{1-x^2} \\ iQ^*(x)\sqrt{1-x^2} & P^*(x) \end{pmatrix},
+    \]
+    sujeto a paridad $d\bmod 2$ y $|P(x)|^2 + (1-x^2)|Q(x)|^2 = 1$.
+    \item \textbf{Teorema de QSVT:} Mediante el Lema de Jordan / Descomposici\'on CS, cada valor singular $\sigma_j$ de $A$ evoluciona en un subespacio $2\times 2$ independiente, produciendo $P^{(SV)}(A) = \sum_j P(\sigma_j)\ketbra{w_j}{v_j}$ (grado impar) con una sola ancilla adicional.
+\end{itemize}
+\end{resumenbox}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.86\textwidth]{mod03_qsp_qsvt.png}
+    \caption{Aproximaci\'on polinomial QSP ($d=11$) de $0.85\tanh(4x)$ y verificaci\'on de QSVT sobre los autovalores de una matriz Herm\'itica $4\times 4$ (coincidencia exacta a $1.46\times 10^{-15}$ con $\operatorname{Re}[P](A)$).}
+    \label{fig:mod03_qsvt}
+\end{figure}
+
+% -------------------------------------------------------------------------
+\begin{problemabox}{Problema 3.1: Construcci\'on Expl\'icita de Block-Encoding para un Hamiltoniano de 1 Qubit}
+Considere el Hamiltoniano Herm\'itico de 1 qubit $H = \frac{3}{4}X + \frac{1}{4}Z$.
+(a) Construya un $(1, 1, 0)$-block-encoding expl\'icito $U_H$ usando el m\'etodo LCU ($\mathrm{PREP}^\dagger\,\mathrm{SEL}\,\mathrm{PREP}$) y verifique el bloque $(0, 0)$ matricialmente.
+(b) Determine la probabilidad de \'exito al post-seleccionar la ancilla en $\ket{0}$ tras aplicar $U_H$ a un estado $\ket{\psi}$.
+(c) Construya una dilataci\'on unitaria alternativa directa por bloques.
+\end{problemabox}
+
+\begin{metodologiabox}
+Observamos primero los coeficientes de Pauli: $c_0 = 3/4 > 0$, $c_1 = 1/4 > 0$, cuya suma es $\alpha = c_0 + c_1 = 1$. Esto permite una sola ancilla ($a = \log_2 2 = 1$). El m\'etodo LCU construye $\mathrm{PREP}$ como una rotaci\'on $R_y(\theta)$ y $\mathrm{SEL}$ como compuertas controladas; el m\'etodo directo usa la f\'ormula $\begin{pmatrix} H/\alpha & \sqrt{I-(H/\alpha)^2} \\ \sqrt{I-(H/\alpha)^2} & -H/\alpha \end{pmatrix}$.
+\end{metodologiabox}
+
+\begin{solucionbox}[Soluci\'on Detallada (M\'etodo LCU: PREP / SELECT)]
+\textbf{(a) Operadores PREP y SELECT:}
+Como $c_0/\alpha = 3/4$ y $c_1/\alpha = 1/4$, necesitamos que $\mathrm{PREP}\ket{0} = \frac{\sqrt{3}}{2}\ket{0} + \frac{1}{2}\ket{1}$. Esto corresponde a $\mathrm{PREP} = R_y(\pi/3)$, ya que $\cos(\pi/6) = \frac{\sqrt{3}}{2}$ y $\sin(\pi/6) = \frac{1}{2}$:
+\[
+\mathrm{PREP} = \frac{1}{2}\begin{pmatrix} \sqrt{3} & -1 \\ 1 & \sqrt{3} \end{pmatrix}.
+\]
+El operador SELECT aplica $X$ si la ancilla es $\ket{0}$ y $Z$ si es $\ket{1}$:
+\[
+\mathrm{SEL} = \ketbra{0}{0}\otimes X + \ketbra{1}{1}\otimes Z = \begin{pmatrix} X & 0 \\ 0 & Z \end{pmatrix}.
+\]
+Calculamos el producto $U_H = (\mathrm{PREP}^\dagger \otimes I)(\mathrm{SEL})(\mathrm{PREP} \otimes I)$ por bloques $2\times 2$:
+\begin{align*}
+U_H &= \frac{1}{4}\begin{pmatrix} \sqrt{3}I & I \\ -I & \sqrt{3}I \end{pmatrix} \begin{pmatrix} X & 0 \\ 0 & Z \end{pmatrix} \begin{pmatrix} \sqrt{3}I & -I \\ I & \sqrt{3}I \end{pmatrix} \\
+&= \frac{1}{4}\begin{pmatrix} 3X + Z & \sqrt{3}(Z - X) \\ \sqrt{3}(Z - X) & X + 3Z \end{pmatrix}.
+\end{align*}
+El bloque superior izquierdo es exactamente $\frac{3}{4}X + \frac{1}{4}Z = H$.
+
+\textbf{(b) Probabilidad de post-selecci\'on:}
+Al aplicar $U_H(\ket{0}\otimes\ket{\psi}) = \ket{0}\otimes(H\ket{\psi}) + \ket{1}\otimes\frac{\sqrt{3}}{4}(Z-X)\ket{\psi}$, la probabilidad de medir $\ket{0}$ en la ancilla es:
+\[
+p_0 = \norm{H\ket{\psi}}^2 = \mel{\psi}{H^2}{\psi}.
+\]
+Como $H^2 = \left(\frac{9}{16} + \frac{1}{16}\right)I + \frac{3}{16}\{X, Z\} = \frac{5}{8}I$, resulta que $p_0 = \frac{5}{8} = 0.625$ \emph{independientemente} de $\ket{\psi}$!
+\end{solucionbox}
+
+\begin{alternativabox}
+\textbf{M\'etodo Alternativo (Dilataci\'on Unitaria Directa por Bloques):}
+Dado que $H$ es Herm\'itico y $H^2 = \frac{5}{8}I$ ($\norm{H}_2 = \sqrt{5/8} < 1$), podemos evitar el circuito $\mathrm{PREP/SEL}$ y usar la dilataci\'on can\'onica Herm\'itica:
+\[
+\tilde{U}_H = \begin{pmatrix} H & \sqrt{I - H^2} \\ \sqrt{I - H^2} & -H \end{pmatrix} = \begin{pmatrix} \frac{3}{4}X + \frac{1}{4}Z & \sqrt{\frac{3}{8}}I \\ \sqrt{\frac{3}{8}}I & -\frac{3}{4}X - \frac{1}{4}Z \end{pmatrix}.
+\]
+N\'otese que $U_H$ (de LCU) y $\tilde{U}_H$ tienen el mismo bloque $(0,0)$ pero difieren en los bloques auxiliares (LCU tiene $\frac{\sqrt{3}}{4}(Z-X)$ fuera de la diagonal, cuya norma al cuadrado tambi\'en es $\frac{3}{16}(2I) = \frac{3}{8}I$). La ventaja de LCU es que escala polinomialmente sin necesidad de calcular $\sqrt{I - H^2}$ cl\'asicamente.
+\end{alternativabox}
+
+% -------------------------------------------------------------------------
+\begin{problemabox}{Problema 3.2: Polinomios de Chebyshev en QSP y Conversi\'on a Reflexiones $R(x)$}
+(a) Demuestre que para fases nulas $\vec{\phi} = (0, \dots, 0)$, el operador QSP $U_{\vec{0}}(x) = W(x)^d$ genera en su entrada $(0,0)$ el polinomio de Chebyshev $T_d(x)$ de primera especie.
+(b) Demuestre la identidad exacta que relaciona el operador de se\~nal $W(x)$ de QSP con el block-encoding reflexivo $R(x) = \begin{pmatrix} x & \sqrt{1-x^2} \\ \sqrt{1-x^2} & -x \end{pmatrix}$ usado en implementaciones de QSVT.
+\end{problemabox}
+
+\begin{metodologiabox}
+Para $W(x)^d$ existen dos pruebas elegantes: (1) escribir $x = \cos\theta$ y diagonalizar $W(x) = e^{i\theta X}$; o (2) demostrarlo por inducci\'on matem\'atica mediante la relaci\'on de recurrencia $T_{d+1}(x) = 2x T_d(x) - T_{d-1}(x)$. Para (b), basta verificar la acci\'on de la rotaci\'on de fase $e^{i\frac{\pi}{4}Z}$.
+\end{metodologiabox}
+
+\begin{solucionbox}[Soluci\'on Detallada (Parametrizaci\'on Trigonom\'etrica $x = \cos\theta$)]
+\textbf{Parte (a):} Para $x \in [-1, 1]$, sea $\theta = \arccos(x) \in [0, \pi]$, de modo que $\sin\theta = \sqrt{1-x^2} \ge 0$. Entonces:
+\[
+W(x) = \begin{pmatrix} \cos\theta & i\sin\theta \\ i\sin\theta & \cos\theta \end{pmatrix} = (\cos\theta)\id + i(\sin\theta) X = \exp(i\theta X).
+\]
+Al elevar a la potencia $d$ por las propiedades de la exponencial de operadores conmutantes:
+\[
+W(x)^d = \exp(id\theta X) = \begin{pmatrix} \cos(d\theta) & i\sin(d\theta) \\ i\sin(d\theta) & \cos(d\theta) \end{pmatrix}.
+\]
+Como por definici\'on $T_d(\cos\theta) = \cos(d\theta)$ y $U_{d-1}(\cos\theta) = \frac{\sin(d\theta)}{\sin\theta}$, leemos directamente:
+\[
+\big[W(x)^d\big]_{00} = T_d(x), \qquad \big[W(x)^d\big]_{01} = i U_{d-1}(x)\sqrt{1-x^2}.
+\]
+
+\textbf{Parte (b):} Calculamos $e^{i\frac{\pi}{4}Z} W(x) e^{i\frac{\pi}{4}Z}$ usando $e^{i\frac{\pi}{4}Z} = \operatorname{diag}(e^{i\pi/4}, e^{-i\pi/4})$ y $e^{\pm i\pi/2} = \pm i$:
+\[
+\begin{pmatrix} e^{i\pi/4} & 0 \\ 0 & e^{-i\pi/4} \end{pmatrix}
+\begin{pmatrix} x & i\sqrt{1-x^2} \\ i\sqrt{1-x^2} & x \end{pmatrix}
+\begin{pmatrix} e^{i\pi/4} & 0 \\ 0 & e^{-i\pi/4} \end{pmatrix}
+= \begin{pmatrix} i x & i\sqrt{1-x^2} \\ i\sqrt{1-x^2} & -i x \end{pmatrix}
+= i R(x).
+\]
+Por tanto, $W(x) = -i\, e^{-i\frac{\pi}{4}Z}\, R(x)\, e^{-i\frac{\pi}{4}Z}$ (o equivalentemente $R(x) = -i e^{i\frac{\pi}{4}Z} W(x) e^{i\frac{\pi}{4}Z}$), permitiendo traducir cualquier vector de fases QSP al circuito QSVT con error cero.
+\end{solucionbox}
+
+\begin{alternativabox}
+\textbf{M\'etodo Alternativo para (a) — Inducci\'on y Recurrencia de Chebyshev:}
+Para $d=0$: $W^0 = \id$ da $T_0(x)=1$. Para $d=1$: $W^1$ da $T_1(x)=x$ y $U_0(x)=1$. Suponiendo v\'alido para $d$:
+\begin{align*}
+W(x)^{d+1} &= \begin{pmatrix} T_d(x) & iU_{d-1}(x)s \\ iU_{d-1}(x)s & T_d(x) \end{pmatrix} \begin{pmatrix} x & is \\ is & x \end{pmatrix}, \qquad s = \sqrt{1-x^2}.
+\end{align*}
+La entrada $(0,0)$ es $x T_d(x) - (1-x^2)U_{d-1}(x)$. Usando la identidad de Chebyshev $(1-x^2)U_{d-1}(x) = x T_d(x) - T_{d+1}(x)$ (o directamente $T_{d+1}(x) = 2xT_d(x) - T_{d-1}(x)$ tras expandir dos pasos), se obtiene exactamente $T_{d+1}(x)$ sin recurrir a funciones trigonom\'etricas inversas.
+\end{alternativabox}

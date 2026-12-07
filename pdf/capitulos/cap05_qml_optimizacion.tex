@@ -1,0 +1,125 @@
+\chapter{Quantum Machine Learning y Optimizaci\'on Combinatoria}
+
+\begin{resumenbox}
+\textbf{PQC, Diferenciaci\'on Exacta, QAOA y Barren Plateaus:}
+\begin{itemize}
+    \item \textbf{Parameter-Shift Rule:} Para una compuerta $U(\theta) = e^{-i\theta G}$ cuyo generador tiene dos autovalores $\pm r$ (para rotaciones de Pauli, $r = 1/2$):
+    \[
+    \frac{\partial f(\theta)}{\partial \theta} = r\Big[f\!\left(\theta + \frac{\pi}{4r}\right) - f\!\left(\theta - \frac{\pi}{4r}\right)\Big] \xrightarrow{r=1/2} \frac{f(\theta+\pi/2) - f(\theta-\pi/2)}{2}.
+    \]
+    \item \textbf{QAOA para Max-Cut:} $H_C = \sum_{(i,j)\in E}\frac{I - Z_i Z_j}{2}$, $H_M = \sum_{i\in V} X_i$, estado variacional $\ket{\vec{\gamma},\vec{\beta}} = \prod_{l=1}^p e^{-i\beta_l H_M}e^{-i\gamma_l H_C}\ket{+}^{\otimes n}$.
+    \item \textbf{Quantum Kernel:} $K(x, x') = |\braket{\phi(x)}{\phi(x')}|^2$. Por el Teorema del Representante, el problema de aprendizaje cl\'asico en la matriz de Gram es convexo.
+    \item \textbf{Barren Plateaus:} Si un ansatz forma un 2-dise\~no unitario (o usa un costo global $Z^{\otimes n}$), $\Var_{\vec{\theta}}[\partial_{\theta_k} C] \in \mathcal{O}(2^{-bn})$, haciendo imposible el entrenamiento con ruido de shots.
+\end{itemize}
+\end{resumenbox}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.84\textwidth]{mod05_barren_plateaus.png}
+    \caption{Varianza del gradiente $\Var[\partial_{\theta_0}C]$ medida sobre 60 inicializaciones en PennyLane: colapso exponencial para el observable global $Z^{\otimes n}$ ($L=2n$) frente a un paisaje entrenable para el observable local $Z_0$ ($L=2$).}
+    \label{fig:mod05_bp}
+\end{figure}
+
+% -------------------------------------------------------------------------
+\begin{problemabox}{Problema 5.1: Derivaci\'on Exacta de la Parameter-Shift Rule}
+Considere la funci\'on de costo $f(\theta) = \mel{\psi}{U^\dagger(\theta)\,O\,U(\theta)}{\psi}$ donde $U(\theta) = \exp(-i\frac{\theta}{2} P)$ y $P$ es una cadena de Pauli ($P^2 = I$).
+(a) Derive la identidad exacta $\frac{df}{d\theta} = \frac{1}{2}\big[f(\theta + \pi/2) - f(\theta - \pi/2)\big]$ mediante expansi\'on trigonom\'etrica directa.
+(b) Reproduzca la misma identidad mediante el m\'etodo de conmutadores de operadores sin expandir senos y cosenos de $\theta$ expl\'icitamente, y extienda la f\'ormula al caso en que $\theta$ aparece en dos compuertas distintas ($U(\theta) = V_2(\theta) V_1(\theta)$).
+\end{problemabox}
+
+\begin{metodologiabox}
+Existen dos v\'ias complementarias: (1) explotar que $U(\theta) = \cos(\theta/2)I - i\sin(\theta/2)P$ convierte $f(\theta)$ en un polinomio trigonom\'etrico de primer grado en $(\cos\theta, \sin\theta)$; y (2) derivar directamente respecto a $\theta$ generando el conmutador $-\frac{i}{2}[O, P]$ e identificar la acci\'on de $\operatorname{ad}_P$ usando la rotaci\'on de $\pm \pi/2$.
+\end{metodologiabox}
+
+\begin{solucionbox}[Soluci\'on Detallada (Expansi\'on Trigonom\'etrica)]
+\textbf{(a)} Expandimos $U^\dagger(\theta) O U(\theta)$ usando $U(\theta) = c\, I - i s\, P$ donde $c = \cos(\theta/2)$ y $s = \sin(\theta/2)$:
+\begin{align*}
+U^\dagger(\theta) O U(\theta) &= (cI + isP) O (cI - isP) \\
+&= c^2 O + s^2 P O P + i c s (P O - O P) \\
+&= \frac{1 + \cos\theta}{2} O + \frac{1 - \cos\theta}{2} P O P + \frac{i}{2}\sin\theta\,[P, O].
+\end{align*}
+Tomando el valor esperado en $\ket{\psi}$, toda funci\'on $f(\theta)$ tiene exactamente la forma:
+\[
+f(\theta) = A + B\cos\theta + C\sin\theta,
+\]
+con $A = \frac{1}{2}\langle O + POP\rangle$, $B = \frac{1}{2}\langle O - POP\rangle$ y $C = \frac{i}{2}\langle [P, O]\rangle$. Derivando respecto a $\theta$:
+\[
+f'(\theta) = -B\sin\theta + C\cos\theta.
+\]
+Por otro lado, evaluamos $f(\theta \pm \pi/2)$ usando $\cos(\theta \pm \pi/2) = \mp\sin\theta$ y $\sin(\theta \pm \pi/2) = \pm\cos\theta$:
+\[
+\frac{f(\theta + \pi/2) - f(\theta - \pi/2)}{2} = \frac{(-2B\sin\theta + 2C\cos\theta)}{2} = -B\sin\theta + C\cos\theta = f'(\theta).
+\]
+\end{solucionbox}
+
+\begin{alternativabox}
+\textbf{V\'ia 2 — M\'etodo Operatorial de Conmutadores:}
+Derivando $U^\dagger(\theta) O U(\theta)$ directamente ($\partial_\theta U = -\frac{i}{2}PU$):
+\[
+\frac{d}{d\theta}\big(U^\dagger(\theta) O U(\theta)\big) = U^\dagger(\theta)\left(\frac{i}{2}[P, O]\right)U(\theta).
+\]
+Observamos la identidad exacta para cualquier operador $O$ y generador involutivo $P^2 = I$:
+\[
+U^\dagger\!\left(\frac{\pi}{2}\right) O U\!\left(\frac{\pi}{2}\right) - U^\dagger\!\left(-\frac{\pi}{2}\right) O U\!\left(-\frac{\pi}{2}\right) = \frac{1}{2}(I + iP)O(I - iP) - \frac{1}{2}(I - iP)O(I + iP) = i[P, O].
+\]
+Dividiendo entre $2$ y conjugando por $U(\theta)$, obtenemos directamente $\frac{1}{2}\big(f(\theta+\pi/2)-f(\theta-\pi/2)\big)$.
+
+\textbf{Extensi\'on a par\'ametro compartido $U(\theta) = V_2(\theta) V_1(\theta)$:}
+Por la regla de Leibniz (o regla de la cadena multivariable $g(\theta_1, \theta_2)$ con $\theta_1 = \theta_2 = \theta$):
+\[
+\frac{df}{d\theta} = \left.\frac{\partial g}{\partial \theta_1}\right|_{\theta_1=\theta_2=\theta} + \left.\frac{\partial g}{\partial \theta_2}\right|_{\theta_1=\theta_2=\theta},
+\]
+es decir, se aplica la regla de desplazamiento por separado a cada ocurrencia de $\theta$ y se suman los resultados.
+\end{alternativabox}
+
+% -------------------------------------------------------------------------
+\begin{problemabox}{Problema 5.2: Resoluci\'on Anal\'itica Exacta de QAOA ($p=1$) en el Tri\'angulo $K_3$}
+Considere Max-Cut en el grafo completo de 3 v\'ertices $K_3$ ($V=\{0,1,2\}$, 3 aristas, $C_{\max}=2$) con QAOA de profundidad $p=1$: $\ket{\gamma, \beta} = e^{-i\beta H_M} e^{-i\gamma H_C}\ket{+++}$.
+(a) Calcule la energ\'ia esperada $\langle H_C \rangle(\gamma, \beta)$ mediante evoluci\'on en imagen de Heisenberg por arista (sin construir matrices $8\times 8$).
+(b) Resuelva exactamente el mismo problema reduciendo la din\'amica por simetr\'ia de permutaci\'on $S_3$ y paridad $\mathbb{Z}_2$ a un subespacio $2\times 2$ en base de Dicke, y demuestre que QAOA con $p=1$ alcanza el \'optimo exacto $\langle H_C \rangle = C_{\max} = 2$.
+\end{problemabox}
+
+\begin{metodologiabox}
+$K_3$ es un grafo regular de grado $d=2$ donde toda arista $(i,j)$ forma parte de un \'unico tri\'angulo con el tercer v\'ertice $k$. Podemos resolverlo localmente evaluando $U_C^\dagger U_M^\dagger Z_0 Z_1 U_M U_C$ (imagen de Heisenberg, que escala a grafos arbitrarios de grado acotado), o globalmente usando las simetr\'ias exactas del grafo (estados de Dicke).
+\end{metodologiabox}
+
+\begin{solucionbox}[Soluci\'on Detallada (Reducci\'on Exacta por Simetr\'ia $S_3 \times \mathbb{Z}_2$)]
+Definimos los estados sim\'etricos de Dicke normalizados de 3 qubits:
+\begin{align*}
+\ket{D_0} &= \ket{000},\quad \ket{D_3} = \ket{111} \quad (H_C = 0), \\
+\ket{D_1} &= \frac{\ket{100}+\ket{010}+\ket{001}}{\sqrt{3}},\quad \ket{D_2} = \frac{\ket{110}+\ket{101}+\ket{011}}{\sqrt{3}} \quad (H_C = 2).
+\end{align*}
+El estado inicial es $\ket{+++} = \frac{1}{\sqrt{8}}\big(\ket{D_0} + \sqrt{3}\ket{D_1} + \sqrt{3}\ket{D_2} + \ket{D_3}\big)$. Como $H_C$, $H_M$ y $\ket{+++}$ son pares bajo el operador global $X^{\otimes 3}$, toda la evoluci\'on vive en el subespacio bidimensional:
+\[
+\ket{\psi_0^{\mathrm{sym}}} = \frac{\ket{D_0}+\ket{D_3}}{\sqrt{2}} \quad (H_C=0), \qquad \ket{\psi_1^{\mathrm{sym}}} = \frac{\ket{D_1}+\ket{D_2}}{\sqrt{2}} \quad (H_C=2).
+\]
+En esta base $\{\ket{\psi_0^{\mathrm{sym}}}, \ket{\psi_1^{\mathrm{sym}}}\}$:
+\[
+\ket{+++} = \frac{1}{2}\ket{\psi_0^{\mathrm{sym}}} + \frac{\sqrt{3}}{2}\ket{\psi_1^{\mathrm{sym}}}, \qquad H_C = \begin{pmatrix} 0 & 0 \\ 0 & 2 \end{pmatrix}.
+\]
+Evaluando $H_M = X_0+X_1+X_2$ ($H_M\ket{\psi_0^{\mathrm{sym}}} = \sqrt{3}\ket{\psi_1^{\mathrm{sym}}}$, $H_M\ket{\psi_1^{\mathrm{sym}}} = \sqrt{3}\ket{\psi_0^{\mathrm{sym}}} + 2\ket{\psi_1^{\mathrm{sym}}}$):
+\[
+H_M = \begin{pmatrix} 0 & \sqrt{3} \\ \sqrt{3} & 2 \end{pmatrix} = I_2 + \sqrt{3}X - Z = I_2 + 2\left(\frac{\sqrt{3}}{2}X - \frac{1}{2}Z\right).
+\]
+As\'i, $e^{-i\beta H_M} = e^{-i\beta}\big[\cos(2\beta)I_2 - i\sin(2\beta)\big(\frac{\sqrt{3}}{2}X - \frac{1}{2}Z\big)\big]$. Aplicando a $e^{-i\gamma H_C}\ket{+++} = \frac{1}{2}\ket{\psi_0^{\mathrm{sym}}} + \frac{\sqrt{3}}{2}e^{-2i\gamma}\ket{\psi_1^{\mathrm{sym}}}$, la amplitud sobre el estado no \'optimo $\ket{\psi_0^{\mathrm{sym}}}$ es:
+\[
+c_0(\gamma, \beta) = e^{-i\beta}\left[\frac{1}{2}\left(\cos 2\beta + \frac{i}{2}\sin 2\beta\right) - \frac{3i}{4}\sin(2\beta)\,e^{-2i\gamma}\right].
+\]
+Buscamos anular $c_0 = 0$: igualando m\'odulos $\cos^2(2\beta) + \frac{1}{4}\sin^2(2\beta) = \frac{9}{4}\sin^2(2\beta)$ obtenemos $\tan^2(2\beta^*) = \frac{1}{2}$. Tomando $\cos 2\beta^* = -\sqrt{2/3}$ y $\sin 2\beta^* = \sqrt{1/3}$ ($\beta^* \approx 1.2631\text{ rad}$), e igualando las fases compleja resulta $2\gamma^* = \frac{3\pi}{2} + \arctan\!\left(\frac{1}{2\sqrt{2}}\right)$ ($\gamma^* \approx 2.5261\text{ rad}$). En este punto $|c_0|^2 = 0$, por lo que $|c_1|^2 = 1$ y $\langle H_C \rangle = 2 = C_{\max}$ exacto con $p=1$.
+\end{solucionbox}
+
+\begin{alternativabox}
+\textbf{M\'etodo Alternativo (Imagen de Heisenberg por Arista):}
+Para obtener $\langle H_C \rangle = \frac{3}{2}\big(1 - \mel{\gamma,\beta}{Z_0 Z_1}{\gamma,\beta}\big)$ directamente en grafos con tri\'angulos (f\'ormula de Wang et al., \emph{PRA} 2018):
+\begin{enumerate}
+    \item Primero conjugamos $Z_0 Z_1$ por $U_M(\beta) = e^{-i\beta(X_0+X_1)}$ (n\'otese que $e^{-i\beta X_2}$ conmuta con $Z_0 Z_1$):
+    \[
+    U_M^\dagger Z_0 Z_1 U_M = \big(\cos 2\beta\,Z_0 + \sin 2\beta\,Y_0\big)\big(\cos 2\beta\,Z_1 + \sin 2\beta\,Y_1\big).
+    \]
+    \item En el estado $U_C(\gamma)\ket{+++}$, solo sobreviven t\'erminos con $Y_0 Z_1$, $Z_0 Y_1$ o $Y_0 Y_1$: los t\'erminos $Z_0 Z_1$ dan cero en $\ket{+++}$. Conjugando $Y_0$ por $e^{i\frac{\gamma}{2}(Z_0 Z_1 + Z_0 Z_2)}$ y sumando las contribuciones del v\'ertice com\'un $2$ se obtiene la f\'ormula cerrada exacta:
+    \[
+    \langle Z_0 Z_1 \rangle = -\frac{1}{2}\sin(4\beta)\sin(2\gamma) + \sin^2(2\beta)\sin^2(\gamma), \qquad \langle H_C \rangle = \frac{3}{2}\big(1 - \langle Z_0 Z_1 \rangle\big).
+    \]
+    Este m\'etodo local prueba por qu\'e el costo de evaluar QAOA $p=1$ en cualquier grafo de grado acotado es cl\'asicamente polinomial.
+\end{enumerate}
+\end{alternativabox}
